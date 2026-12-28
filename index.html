@@ -96,15 +96,14 @@
           <span>Kickstarter</span>
           <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
         </a>
-        <a href="#store" class="text-white/80 hover:text-retro-gold transition">Store</a>
       </nav>
 
-      <!-- CART TRIGGER -->
+      <!-- KICKSTARTER CTA -->
       <div class="flex items-center gap-4">
-        <button onclick="toggleCartDrawer()" class="relative bg-white/10 hover:bg-white/15 text-white p-2.5 rounded-xl border border-white/10 transition flex items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-          <span id="cart-badge" class="bg-retro-orange text-white font-display text-[10px] w-5 h-5 rounded-full flex items-center justify-center">0</span>
-        </button>
+        <a href="#kickstarter" class="bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint px-4 py-2.5 rounded-xl border border-retro-mint/30 transition flex items-center gap-2 text-[11px] font-display tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
+          <span>KICKSTARTER</span>
+        </a>
       </div>
     </div>
   </header>
@@ -189,9 +188,10 @@
                     <span>ENTER GAME EXPERIENCE & VAULT</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                   </button>
-                  <button onclick="addToCart('core-deck', 'Last Card Standing - Core Deck', 24.99)" class="bg-white/10 hover:bg-white/20 text-white font-headline text-xs font-bold px-6 py-3.5 rounded-xl transition">
-                    ORDER CORE DECK • $24.99
-                  </button>
+                  <a href="#kickstarter" class="bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint border border-retro-mint/40 font-headline text-xs font-bold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
+                    <span>KICKSTARTER COMING SOON</span>
+                  </a>
                 </div>
               </div>
 
@@ -337,15 +337,16 @@
                 </div>
                 <div class="bg-retro-charcoal border border-white/10 rounded-xl p-2.5">
                   <span class="text-[10px] uppercase font-headline text-white/50">Deck</span>
-                  <p class="font-display text-sm text-retro-teal">22 Cards</p>
+                  <p class="font-display text-sm text-retro-teal">72 Cards</p>
                 </div>
               </div>
 
               <!-- BUTTONS -->
               <div class="flex flex-wrap items-center gap-4 pt-4">
-                <button onclick="addToCart('core-deck', 'Last Card Standing - Core Deck', 24.99)" class="bg-retro-orange hover:bg-orange-600 text-white font-display text-xs tracking-wider px-8 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
-                  <span>ORDER DECK • $24.99</span>
-                </button>
+                <a href="#kickstarter" class="bg-retro-mint hover:bg-emerald-300 text-black font-display text-xs tracking-wider px-8 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
+                  <span>BACK ON KICKSTARTER</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
                 <a href="#deck-vault" class="bg-white/10 hover:bg-white/15 text-white font-headline text-xs font-bold px-6 py-4 rounded-xl border border-white/20 transition">
                   INSPECT CARDS & RULES
                 </a>
@@ -366,12 +367,12 @@
 
                 <!-- Right Wing: 14 -->
                 <div onclick="openCardInspector('14')" class="absolute right-0 w-44 card-ratio rounded-2xl bg-retro-cream border-2 border-black rotate-12 z-10 shadow-2xl p-1 cursor-pointer transform hover:-translate-y-2 hover:rotate-6 transition duration-300">
-                  <img id="hero-img-14" src="14.png" alt="14 Apex Number Card" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none';">
+                  <img id="hero-img-14" src="14.png" alt="14 Number Card" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none';">
                 </div>
 
                 <!-- Center: 7 -->
                 <div onclick="openCardInspector('7')" class="relative w-48 card-ratio rounded-2xl bg-retro-cream border-4 border-black z-20 shadow-2xl p-1 cursor-pointer transform hover:scale-105 transition duration-300">
-                  <img id="hero-img-7" src="7.png" alt="7 Center Pivot Number Card" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none';">
+                  <img id="hero-img-7" src="7.png" alt="7 Number Card" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none';">
                 </div>
 
               </div>
@@ -390,15 +391,15 @@
               <span class="text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">Interactive Card Vault</span>
               <h2 class="text-3xl sm:text-5xl font-display uppercase text-white mt-1">THE CARD VAULT</h2>
               <p class="text-retro-cream/70 mt-2 text-sm max-w-xl">
-                Inspect every card in the game: 14 numbered base cards and all 7 sabotage Action cards. Click any card to view a large, high-resolution preview with full odds and tactics.
+                Inspect every unique card in the 72-card deck: numbers 1–14 (4 cards each) and 7 Action cards (2 cards each). Click any card to view a large, high-resolution preview with full odds and tactics.
               </p>
             </div>
 
             <!-- FILTERS -->
             <div class="flex flex-wrap gap-2 text-xs font-headline font-bold">
-              <button class="vault-filter-btn px-4 py-2 rounded-xl bg-retro-orange text-white transition" data-filter="all">ALL CARDS (21)</button>
-              <button class="vault-filter-btn px-4 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition" data-filter="number">NUMBERS (1–14)</button>
-              <button class="vault-filter-btn px-4 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition" data-filter="action">ACTIONS (7)</button>
+              <button class="vault-filter-btn px-4 py-2 rounded-xl bg-retro-orange text-white transition" data-filter="all">ALL UNIQUE (21)</button>
+              <button class="vault-filter-btn px-4 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition" data-filter="number">NUMBERS 1–14 (x4)</button>
+              <button class="vault-filter-btn px-4 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition" data-filter="action">ACTIONS 7 (x2)</button>
             </div>
           </div>
 
@@ -519,7 +520,7 @@
     <!-- ====================================================== -->
     <!-- GLOBAL SECTION: KICKSTARTER CAMPAIGN HUB               -->
     <!-- ====================================================== -->
-    <section id="kickstarter" class="py-20 bg-[#161514] border-b border-white/10">
+    <section id="kickstarter" class="py-20 bg-[#161514]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-gradient-to-br from-retro-charcoal via-[#1F1C19] to-[#161412] border-2 border-retro-mint/40 rounded-3xl p-8 sm:p-12 retro-shadow">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -603,7 +604,7 @@
                 <ul class="space-y-2.5 text-xs text-retro-cream/80 font-sans pt-1">
                   <li class="flex items-center gap-2.5">
                     <span class="text-retro-mint font-bold">✓</span>
-                    <span>Complete 22-card artwork & rules finalized</span>
+                    <span>Complete 72-card deck artwork & rules finalized</span>
                   </li>
                   <li class="flex items-center gap-2.5">
                     <span class="text-retro-mint font-bold">✓</span>
@@ -623,48 +624,6 @@
 
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ====================================================== -->
-    <!-- GLOBAL SECTION: MERC STORE                             -->
-    <!-- ====================================================== -->
-    <section id="store" class="py-20 bg-[#121110]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-2xl mx-auto mb-14">
-          <span class="text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">Merc Store</span>
-          <h2 class="text-3xl sm:text-5xl font-display uppercase text-white mt-1">ORDER THE GAME</h2>
-          <p class="text-retro-cream/70 mt-2 text-sm">
-            Equip your game night table with the official Last Card Standing core deck.
-          </p>
-        </div>
-
-        <div class="max-w-md mx-auto">
-          
-          <!-- ITEM 1: CORE DECK -->
-          <div class="bg-retro-charcoal border-2 border-white/15 hover:border-retro-orange rounded-2xl p-6 retro-shadow flex flex-col justify-between transition">
-            <div>
-              <div class="relative w-full aspect-square rounded-xl bg-black/40 border border-white/10 flex items-center justify-center overflow-hidden mb-5 p-4">
-                <img src="front of box.png" alt="Last Card Standing Core Deck Box" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';">
-                <span class="hidden font-display text-white text-3xl text-center">CORE DECK</span>
-              </div>
-              <span class="text-[10px] font-headline uppercase tracking-widest text-retro-orange font-bold">Flagship Card Game</span>
-              <h3 class="font-display text-white text-xl mt-1">LAST CARD STANDING — CORE DECK</h3>
-              <p class="text-xs text-retro-cream/70 mt-2 leading-relaxed">
-                Complete 22-card casino black-core deck, rigid storage box, and quick-start rule card.
-              </p>
-            </div>
-            <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
-              <span class="font-display text-retro-gold text-xl">$24.99</span>
-              <button onclick="addToCart('core-deck', 'Last Card Standing - Core Deck', 24.99)" class="bg-retro-orange hover:bg-orange-600 text-white font-headline font-bold text-xs px-5 py-3 rounded-xl transition retro-shadow-sm">
-                ADD TO CART
-              </button>
-            </div>
-          </div>
-
-        </div>
-
       </div>
     </section>
 
@@ -744,7 +703,6 @@
             <img id="modal-card-img" src="" alt="Inspected Card" class="w-full h-full object-contain rounded-xl" onerror="this.style.display='none';">
             <div id="modal-fallback-card" class="hidden absolute inset-0 flex-col items-center justify-center p-4 text-center bg-[#F5EEE2]">
               <span id="modal-fallback-title" class="font-display text-4xl text-retro-charcoal">7</span>
-              <span id="modal-fallback-tag" class="text-xs font-headline uppercase text-retro-burgundy mt-1 font-bold">PIVOT</span>
             </div>
           </div>
         </div>
@@ -752,8 +710,7 @@
         <!-- CARD DETAILS -->
         <div class="md:col-span-5 space-y-5">
           <div>
-            <span id="modal-card-tag" class="text-xs font-headline uppercase tracking-wider text-retro-gold font-bold bg-retro-gold/20 px-2.5 py-1 rounded">Tag</span>
-            <h3 id="modal-card-title" class="text-3xl sm:text-4xl font-display text-white mt-2">CARD</h3>
+            <h3 id="modal-card-title" class="text-3xl sm:text-4xl font-display text-white">CARD</h3>
           </div>
           
           <p id="modal-card-desc" class="text-sm text-retro-cream/85 leading-relaxed font-sans">
@@ -775,36 +732,6 @@
     </div>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- CART DRAWER                                              -->
-  <!-- ======================================================== -->
-  <div id="cart-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity"></div>
-  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#181615] border-l border-white/10 transform translate-x-full transition-transform duration-300 flex flex-col">
-    <div class="p-5 border-b border-white/10 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="font-display text-white text-lg">YOUR STASH</span>
-        <span id="cart-count" class="bg-retro-orange text-white text-xs font-display px-2 py-0.5 rounded-full">0</span>
-      </div>
-      <button onclick="toggleCartDrawer()" class="text-white/60 hover:text-white p-2">✕</button>
-    </div>
-
-    <!-- CART ITEMS -->
-    <div id="cart-items" class="p-5 flex-grow overflow-y-auto space-y-3">
-      <div class="text-center py-12 text-retro-cream/60 text-xs">Your stash is currently empty.</div>
-    </div>
-
-    <!-- CART FOOTER -->
-    <div class="p-5 border-t border-white/10 bg-black/40 space-y-4">
-      <div class="flex justify-between items-center text-sm font-headline">
-        <span class="text-white/60">SUBTOTAL</span>
-        <span id="cart-subtotal" class="font-display text-retro-gold text-lg">$0.00</span>
-      </div>
-      <button onclick="showToast('Simulated Checkout: Store connected successfully!')" class="w-full bg-retro-orange hover:bg-orange-600 text-white font-display text-xs tracking-wider py-4 rounded-xl transition retro-shadow">
-        SECURE CHECKOUT
-      </button>
-    </div>
-  </aside>
-
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 bg-retro-charcoal border-2 border-retro-gold text-white px-5 py-3 rounded-2xl retro-shadow transition-opacity duration-300 opacity-0 pointer-events-none flex items-center gap-3">
     <span class="text-retro-gold text-base">★</span>
@@ -812,7 +739,7 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- JAVASCRIPT: ROUTER, KICKSTARTER, CART & RENDER ENGINE    -->
+  <!-- JAVASCRIPT: ROUTER, KICKSTARTER & RENDER ENGINE          -->
   <!-- ======================================================== -->
   <script>
     // Replace with your live Kickstarter URL once published
@@ -829,27 +756,27 @@
 
     // 1. CARDS ROSTER (21 CARDS)
     const DECK_CARDS = [
-      { id: '1', title: '1', type: 'number', tag: 'Lowest Rank', desc: 'Predict HIGHER with 93% mathematical probability. An elite survival card.', img: '1.png' },
-      { id: '2', title: '2', type: 'number', tag: 'Safe Low', desc: 'Calling Higher has an 85% probability of surviving.', img: '2.png' },
-      { id: '3', title: '3', type: 'number', tag: 'Base Low', desc: 'Strong defensive base card. Comfortable calling higher.', img: '3.png' },
-      { id: '4', title: '4', type: 'number', tag: 'Lower Mid', desc: 'Moderate low rank. High probability calling higher.', img: '4.png' },
-      { id: '5', title: '5', type: 'number', tag: 'Mid Range', desc: 'Higher still holds a statistical edge over lower.', img: '5.png' },
-      { id: '6', title: '6', type: 'number', tag: 'Mid Range', desc: 'Calculated gamble. Prime target for opponent FORCE cards.', img: '6.png' },
-      { id: '7', title: '7', type: 'number', tag: 'Dead Pivot', desc: 'Exact center rank. 50/50 toss-up on higher or lower.', img: '7.png' },
-      { id: '8', title: '8', type: 'number', tag: 'Dead Pivot', desc: 'Center pivot. Lower begins to gain numerical favor.', img: '8.png' },
-      { id: '9', title: '9', type: 'number', tag: 'Upper Mid', desc: 'Favorable lower prediction. Dangerous target for DOUBLE DOWN.', img: '9.png' },
-      { id: '10', title: '10', type: 'number', tag: 'Upper Mid', desc: 'Safely predict lower with high confidence.', img: '10.png' },
-      { id: '11', title: '11', type: 'number', tag: 'Base High', desc: 'Predict lower with ~77% odds of survival.', img: '11.png' },
-      { id: '12', title: '12', type: 'number', tag: 'Base High', desc: 'Reliable card to sit on; calling lower is highly safe.', img: '12.png' },
-      { id: '13', title: '13', type: 'number', tag: 'Safe High', desc: 'Predict lower with 85% odds. Beware of SPLIT plays.', img: '13.png' },
-      { id: '14', title: '14', type: 'number', tag: 'Apex Rank', desc: 'Predict LOWER with 93% success rate. The table apex card.', img: '14.png' },
-      { id: 'FORCE', title: 'FORCE', type: 'action', tag: 'Attack (x2)', desc: 'Force an opponent to immediately predict on a card of your choice.', img: 'FORCE.png' },
-      { id: 'TRAP', title: 'TRAP', type: 'action', tag: 'Sabotage (x2)', desc: 'Look at top 3 cards in Draw Pile; return 2, place 1 blind for opponent to flip.', img: 'TRAP.png' },
-      { id: 'LOOP', title: 'LOOP', type: 'action', tag: 'Lockdown (x2)', desc: 'Lock an opponent’s card until they fail. SWAP cannot break it.', img: 'LOOP.png' },
-      { id: 'REORDER', title: 'REORDER', type: 'action', tag: 'Control (x2)', desc: 'Inspect next 3 cards of the Draw Pile and reorder them in any sequence.', img: 'REORDER.png' },
-      { id: 'SWAP', title: 'SWAP', type: 'action', tag: 'Theft (x2)', desc: 'Swap 1 of your cards with an opponent’s card immediately.', img: 'SWAP.png' },
-      { id: 'DOUBLE DOWN', title: 'DOUBLE DOWN', type: 'action', tag: 'Punisher (x2)', desc: 'Force an opponent to make 2 consecutive predictions on 1 card.', img: 'DOUBLE DOWN.png' },
-      { id: 'SPLIT', title: 'SPLIT', type: 'action', tag: 'Gamble (x2)', desc: 'Predict if target card is INSIDE or OUTSIDE the next 2 draws.', img: 'SPLIT.png' }
+      { id: '1', title: '1', type: 'number', desc: 'Predict HIGHER with 93% mathematical probability. An elite survival card.', img: '1.png' },
+      { id: '2', title: '2', type: 'number', desc: 'Calling Higher has an 85% probability of surviving.', img: '2.png' },
+      { id: '3', title: '3', type: 'number', desc: 'Strong defensive base card. Comfortable calling higher.', img: '3.png' },
+      { id: '4', title: '4', type: 'number', desc: 'Moderate low rank. High probability calling higher.', img: '4.png' },
+      { id: '5', title: '5', type: 'number', desc: 'Higher still holds a statistical edge over lower.', img: '5.png' },
+      { id: '6', title: '6', type: 'number', desc: 'Calculated gamble. Prime target for opponent FORCE cards.', img: '6.png' },
+      { id: '7', title: '7', type: 'number', desc: 'Exact center card. 50/50 toss-up on higher or lower.', img: '7.png' },
+      { id: '8', title: '8', type: 'number', desc: 'Center card. Lower begins to gain numerical favor.', img: '8.png' },
+      { id: '9', title: '9', type: 'number', desc: 'Favorable lower prediction. Dangerous target for DOUBLE DOWN.', img: '9.png' },
+      { id: '10', title: '10', type: 'number', desc: 'Safely predict lower with high confidence.', img: '10.png' },
+      { id: '11', title: '11', type: 'number', desc: 'Predict lower with ~77% odds of survival.', img: '11.png' },
+      { id: '12', title: '12', type: 'number', desc: 'Reliable card to sit on; calling lower is highly safe.', img: '12.png' },
+      { id: '13', title: '13', type: 'number', desc: 'Predict lower with 85% odds. Beware of SPLIT plays.', img: '13.png' },
+      { id: '14', title: '14', type: 'number', desc: 'Predict LOWER with 93% success rate.', img: '14.png' },
+      { id: 'FORCE', title: 'FORCE', type: 'action', desc: 'Force an opponent to immediately predict on a card of your choice.', img: 'FORCE.png' },
+      { id: 'TRAP', title: 'TRAP', type: 'action', desc: 'Look at top 3 cards in Draw Pile; return 2, place 1 blind for opponent to flip.', img: 'TRAP.png' },
+      { id: 'LOOP', title: 'LOOP', type: 'action', desc: 'Lock an opponent’s card until they fail. SWAP cannot break it.', img: 'LOOP.png' },
+      { id: 'REORDER', title: 'REORDER', type: 'action', desc: 'Inspect next 3 cards of the Draw Pile and reorder them in any sequence.', img: 'REORDER.png' },
+      { id: 'SWAP', title: 'SWAP', type: 'action', desc: 'Swap 1 of your cards with an opponent’s card immediately.', img: 'SWAP.png' },
+      { id: 'DOUBLE DOWN', title: 'DOUBLE DOWN', type: 'action', desc: 'Force an opponent to make 2 consecutive predictions on 1 card.', img: 'DOUBLE DOWN.png' },
+      { id: 'SPLIT', title: 'SPLIT', type: 'action', desc: 'Predict if target card is INSIDE or OUTSIDE the next 2 draws.', img: 'SPLIT.png' }
     ];
 
     // 2. VIEW NAVIGATION ROUTER
@@ -900,15 +827,13 @@
             <img src="${card.img}" alt="${card.title}" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
             <div class="hidden absolute inset-0 flex-col items-center justify-center p-2 text-center bg-[#F5EEE2]">
               <span class="font-display text-2xl text-retro-charcoal">${card.title}</span>
-              <span class="text-[9px] font-headline uppercase text-retro-burgundy mt-1 font-bold">${card.tag}</span>
             </div>
             <div class="absolute inset-0 bg-retro-charcoal/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
               <span class="bg-retro-orange text-white text-[10px] font-display uppercase tracking-wider px-2.5 py-1 rounded-lg">INSPECT</span>
             </div>
           </div>
-          <div class="w-full mt-2.5 flex items-center justify-between text-xs">
+          <div class="w-full mt-2.5 flex items-center justify-center text-xs">
             <span class="font-display text-white text-sm">${card.title}</span>
-            <span class="text-[9px] font-headline text-retro-gold font-bold uppercase">${card.tag}</span>
           </div>
         `;
         container.appendChild(cardBox);
@@ -922,12 +847,10 @@
       const modal = document.getElementById('card-inspector-modal');
       const imgEl = document.getElementById('modal-card-img');
       const titleEl = document.getElementById('modal-card-title');
-      const tagEl = document.getElementById('modal-card-tag');
       const descEl = document.getElementById('modal-card-desc');
       const statsEl = document.getElementById('modal-card-stats');
 
       titleEl.textContent = card.title;
-      tagEl.textContent = card.tag;
       descEl.textContent = card.desc;
 
       imgEl.src = card.img;
@@ -953,8 +876,8 @@
         } else {
           statsEl.innerHTML = `
             <div class="bg-black/50 p-2 rounded-lg border border-white/10 text-center">
-              <span class="text-[9px] text-white/50 uppercase font-headline">Action Category</span>
-              <p class="text-xs font-display text-retro-orange mt-0.5">${card.tag}</p>
+              <span class="text-[9px] text-white/50 uppercase font-headline">Card Type</span>
+              <p class="text-xs font-display text-retro-orange mt-0.5">ACTION CARD</p>
             </div>
           `;
         }
@@ -971,73 +894,7 @@
     window.openCardInspector = openCardInspector;
     window.openInspectorModal = openCardInspector;
 
-    // 5. SHOPPING CART
-    let cart = [];
-
-    function addToCart(id, name, price) {
-      const item = cart.find(i => i.id === id);
-      if (item) { item.qty++; } else { cart.push({ id, name, price, qty: 1 }); }
-      updateCart();
-      showToast(`Added ${name} to cart!`);
-    }
-
-    function updateCartQty(id, delta) {
-      const item = cart.find(i => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      updateCart();
-    }
-
-    function updateCart() {
-      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
-      
-      const badge = document.getElementById('cart-badge');
-      if (badge) badge.textContent = totalQty;
-      
-      const countEl = document.getElementById('cart-count');
-      if (countEl) countEl.textContent = totalQty;
-
-      const subtotalEl = document.getElementById('cart-subtotal');
-      if (subtotalEl) subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
-
-      const itemsContainer = document.getElementById('cart-items');
-      if (itemsContainer) {
-        if (!cart.length) {
-          itemsContainer.innerHTML = '<div class="text-center py-12 text-retro-cream/60 text-xs">Your stash is currently empty.</div>';
-        } else {
-          itemsContainer.innerHTML = cart.map(item => `
-            <div class="flex items-center justify-between bg-black/40 p-3 rounded-xl border border-white/10">
-              <div>
-                <p class="font-headline font-bold text-white text-xs">${item.name}</p>
-                <p class="text-xs text-retro-gold mt-0.5">$${item.price.toFixed(2)}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 rounded bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">-</button>
-                <span class="text-xs font-bold text-white w-4 text-center">${item.qty}</span>
-                <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 rounded bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">+</button>
-              </div>
-            </div>
-          `).join('');
-        }
-      }
-    }
-
-    function toggleCartDrawer() {
-      const drawer = document.getElementById('cart-drawer');
-      const backdrop = document.getElementById('cart-backdrop');
-      if (!drawer || !backdrop) return;
-      const isOpen = !drawer.classList.contains('translate-x-full');
-      if (isOpen) {
-        drawer.classList.add('translate-x-full');
-        backdrop.classList.add('hidden');
-      } else {
-        drawer.classList.remove('translate-x-full');
-        backdrop.classList.remove('hidden');
-      }
-    }
-
+    // 5. TOAST NOTIFICATIONS
     function showToast(msg) {
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-msg');
@@ -1068,7 +925,6 @@
 
       // Initial render
       renderDeckCards('all');
-      updateCart();
     });
   </script>
 </body>
