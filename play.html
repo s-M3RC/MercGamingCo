@@ -341,12 +341,33 @@
   </main>
 
   <!-- ======================================================== -->
+  <!-- FLOATING RETURN BAR WHEN PEEKING AT TABLE                -->
+  <!-- ======================================================== -->
+  <div id="peek-return-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden w-[calc(100%-1.5rem)] max-w-md">
+    <div class="bg-[#1C1917]/95 backdrop-blur border-2 border-retro-gold rounded-2xl px-4 py-3 retro-shadow flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <span class="block text-[9px] font-headline uppercase tracking-widest text-retro-gold font-bold">Viewing Table</span>
+        <p id="peek-return-label" class="text-xs sm:text-sm font-display text-white truncate">ACTION CARD WAITING</p>
+      </div>
+      <button onclick="returnFromTablePeek()" class="shrink-0 bg-retro-gold hover:bg-amber-400 text-black font-display text-[11px] sm:text-xs px-4 py-2.5 rounded-xl transition retro-shadow-sm">
+        SHOW CARD ▲
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
   <!-- MODAL 1: ACTION CARD DRAWN DECISION                      -->
   <!-- ======================================================== -->
   <div id="modal-action-drawn" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-retro-charcoal border-2 border-retro-gold rounded-3xl max-w-md w-full p-5 sm:p-6 retro-shadow text-center space-y-4 my-auto">
-      <div class="inline-flex items-center gap-2 bg-retro-orange/20 text-retro-orange px-3 py-1 rounded-full text-[11px] font-display uppercase">
-        ★ ACTION CARD DRAWN!
+    <div class="relative bg-retro-charcoal border-2 border-retro-gold rounded-3xl max-w-md w-full p-5 sm:p-6 retro-shadow text-center space-y-4 my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-1.5 bg-retro-orange/20 text-retro-orange px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-display uppercase">
+          ★ ACTION CARD DRAWN!
+        </div>
+        <button onclick="peekTableFromModal('modal-action-drawn')" class="bg-white/10 hover:bg-white/20 text-retro-cream border border-white/15 px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-headline font-bold transition flex items-center gap-1">
+          <span>👁</span>
+          <span>Hide / View Table</span>
+        </button>
       </div>
 
       <div class="flex justify-center">
@@ -370,14 +391,20 @@
   <!-- MODAL 2: REORDER (INSPECT & REORDER TOP 3 CARDS)         -->
   <!-- ======================================================== -->
   <div id="modal-reorder" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-retro-charcoal border-2 border-retro-teal rounded-3xl max-w-xl w-full p-5 sm:p-6 retro-shadow space-y-4 my-auto">
-      <div class="text-center">
-        <span class="text-[10px] font-headline uppercase tracking-widest text-retro-teal font-bold">REORDER Action Card</span>
-        <h3 class="font-display text-xl sm:text-2xl text-white mt-0.5">STACK THE TOP 3 CARDS</h3>
-        <p class="text-xs text-retro-cream/75 mt-1">
-          Use the arrows to put your favorite card in slot <strong class="text-retro-gold">#1 (Next Flip)</strong>.
-        </p>
+    <div class="relative bg-retro-charcoal border-2 border-retro-teal rounded-3xl max-w-xl w-full p-5 sm:p-6 retro-shadow space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-left">
+          <span class="text-[10px] font-headline uppercase tracking-widest text-retro-teal font-bold">REORDER Action Card</span>
+          <h3 class="font-display text-lg sm:text-2xl text-white mt-0.5">STACK THE TOP 3 CARDS</h3>
+        </div>
+        <button onclick="peekTableFromModal('modal-reorder')" class="shrink-0 bg-white/10 hover:bg-white/20 text-retro-cream border border-white/15 px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-headline font-bold transition flex items-center gap-1">
+          <span>👁</span>
+          <span>Hide / View Table</span>
+        </button>
       </div>
+      <p class="text-xs text-retro-cream/75 -mt-2">
+        Use the arrows to put your favorite card in slot <strong class="text-retro-gold">#1 (Next Flip)</strong>.
+      </p>
 
       <div id="reorder-cards-list" class="grid grid-cols-3 gap-2.5 sm:gap-4">
         <!-- Populated dynamically -->
@@ -393,14 +420,20 @@
   <!-- MODAL 3: TRAP (PICK 1 OF TOP 3 TO HIDE AS TRAP)          -->
   <!-- ======================================================== -->
   <div id="modal-trap" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-retro-charcoal border-2 border-retro-orange rounded-3xl max-w-xl w-full p-5 sm:p-6 retro-shadow space-y-4 my-auto">
-      <div class="text-center">
-        <span class="text-[10px] font-headline uppercase tracking-widest text-retro-orange font-bold">TRAP Action Card • Step 1 of 2</span>
-        <h3 class="font-display text-xl sm:text-2xl text-white mt-0.5">CHOOSE YOUR TRAP CARD</h3>
-        <p class="text-xs text-retro-cream/75 mt-1">
-          Tap 1 card below to place <strong class="text-white">face-down</strong> on an opponent's card. The other 2 return to the top of the Draw Pile.
-        </p>
+    <div class="relative bg-retro-charcoal border-2 border-retro-orange rounded-3xl max-w-xl w-full p-5 sm:p-6 retro-shadow space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-left">
+          <span class="text-[10px] font-headline uppercase tracking-widest text-retro-orange font-bold">TRAP Action Card • Step 1 of 2</span>
+          <h3 class="font-display text-lg sm:text-2xl text-white mt-0.5">CHOOSE YOUR TRAP CARD</h3>
+        </div>
+        <button onclick="peekTableFromModal('modal-trap')" class="shrink-0 bg-white/10 hover:bg-white/20 text-retro-cream border border-white/15 px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-headline font-bold transition flex items-center gap-1">
+          <span>👁</span>
+          <span>Hide / View Table</span>
+        </button>
       </div>
+      <p class="text-xs text-retro-cream/75 -mt-2">
+        Tap 1 card below to place <strong class="text-white">face-down</strong> on an opponent's card. The other 2 return to the top of the Draw Pile.
+      </p>
 
       <div id="trap-cards-list" class="grid grid-cols-3 gap-2.5 sm:gap-4">
         <!-- Populated dynamically -->
@@ -2410,10 +2443,11 @@
     }
 
     function hideAllModals() {
-      ['modal-action-drawn', 'modal-reorder', 'modal-trap', 'modal-gameover'].forEach(id => {
+      ['modal-action-drawn', 'modal-reorder', 'modal-trap', 'modal-gameover', 'peek-return-bar'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
+      peekedModalId = null;
     }
 
     // --------------------------------------------------------
@@ -2681,6 +2715,41 @@
     // --------------------------------------------------------
     // 18. UI UTILITY CONTROLS
     // --------------------------------------------------------
+    let peekedModalId = null;
+
+    function peekTableFromModal(modalId) {
+      const modal = document.getElementById(modalId);
+      const bar = document.getElementById('peek-return-bar');
+      const labelEl = document.getElementById('peek-return-label');
+      if (!modal || !bar) return;
+
+      peekedModalId = modalId;
+      modal.classList.add('hidden');
+
+      if (modalId === 'modal-action-drawn') {
+        const cardName = document.getElementById('drawn-action-title').textContent || 'ACTION CARD';
+        labelEl.textContent = `${cardName} — CHOOSE PLAY OR HOLD`;
+      } else if (modalId === 'modal-reorder') {
+        labelEl.textContent = 'REORDER — STACK TOP 3 CARDS';
+      } else if (modalId === 'modal-trap') {
+        labelEl.textContent = 'TRAP — PICK YOUR TRAP CARD';
+      } else {
+        labelEl.textContent = 'ACTION CARD WAITING';
+      }
+
+      bar.classList.remove('hidden');
+    }
+
+    function returnFromTablePeek() {
+      const bar = document.getElementById('peek-return-bar');
+      if (bar) bar.classList.add('hidden');
+      if (peekedModalId) {
+        const modal = document.getElementById(peekedModalId);
+        if (modal) modal.classList.remove('hidden');
+        peekedModalId = null;
+      }
+    }
+
     function toggleSpeed() {
       speedMultiplier = speedMultiplier === 1 ? 2 : 1;
       const btn = document.getElementById('btn-speed');
