@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play Last Card Standing | Free Web Demo — Merc Gaming Co.</title>
+
+  <!-- Tailwind CSS CDN (matching main site) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Bungee, Space Grotesk, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            retro: {
+              burgundy: '#7D0827',
+              orange: '#E64A19',
+              gold: '#F59E0B',
+              mint: '#8CD2B4',
+              teal: '#009688',
+              cream: '#F4ECE1',
+              charcoal: '#1E1B18',
+              dark: '#141312'
+            }
+          },
+          fontFamily: {
+            display: ['Bungee', 'cursive'],
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .font-display { font-family: 'Bungee', cursive; }
+    button, a { touch-action: manipulation; }
+    .card-ratio { aspect-ratio: 5 / 7; }
+    .retro-shadow { box-shadow: 5px 5px 0px 0px rgba(0, 0, 0, 0.75); }
+    .retro-shadow-sm { box-shadow: 3px 3px 0px 0px rgba(0, 0, 0, 0.8); }
+
+    /* 1970s Striped Ribbon Border */
+    .retro-ribbon-bar {
+      background: linear-gradient(to right,
+        #7D0827 0%, #7D0827 20%,
+        #E64A19 20%, #E64A19 40%,
+        #F59E0B 40%, #F59E0B 60%,
+        #8CD2B4 60%, #8CD2B4 80%,
+        #009688 80%, #009688 100%
+      );
+      height: 5px;
+    }
+
+    /* Subtle tabletop felt grain */
+    .table-surface {
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(46, 40, 34, 0.92) 0%, rgba(20, 19, 18, 0.98) 72%);
+    }
+
+    /* Card Animations */
+    @keyframes cardPopIn {
+      0% { transform: scale(0.72) rotateY(70deg); opacity: 0; }
+      65% { transform: scale(1.06) rotateY(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .animate-card-flip {
+      animation: cardPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+    }
+    .target-pulse {
+      animation: pulseRing 1.2s ease-in-out infinite;
+    }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeHit 0.4s ease-in-out;
+    }
+
+    /* Custom thin scrollbar for action log */
+    .retro-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .retro-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 99px; }
+    .retro-scroll::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.35); border-radius: 99px; }
+
+    /* Deck stack illusion */
+    .deck-stack {
+      box-shadow:
+        2px 2px 0 #141312,
+        4px 4px 0 #d9cbb7,
+        6px 6px 0 #141312,
+        8px 8px 0 #c5b69f,
+        10px 10px 16px rgba(0, 0, 0, 0.75);
+    }
+  </style>
+</head>
+<body class="bg-[#141312] text-retro-cream min-h-screen font-sans flex flex-col selection:bg-retro-orange selection:text-white overflow-x-hidden">
+
+  <!-- TOP 1970s STRIPED RIBBON -->
+  <div class="retro-ribbon-bar w-full shrink-0"></div>
+
+  <!-- COMPACT HEADER -->
+  <header class="sticky top-0 z-40 bg-[#161514]/95 backdrop-blur border-b border-white/10 shrink-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand / Back Home -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <a href="index.html" class="flex items-center gap-2 group shrink-0" title="Back to Merc Gaming Co.">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-white border border-white/15 rounded-lg p-1">
+            <img src="merc gaming co logo.png" alt="Merc Gaming Co." class="w-full h-full object-contain rounded" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';">
+            <svg class="hidden w-full h-full text-black" viewBox="0 0 100 100" fill="currentColor">
+              <path d="M10 85 V20 L50 60 L90 20 V85 H74 V40 L50 64 L26 40 V85 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="hidden sm:flex flex-col">
+            <span class="font-display text-sm text-white tracking-wide leading-none group-hover:text-retro-gold transition">MERC</span>
+            <span class="font-display text-[9px] text-retro-gold tracking-widest leading-none mt-0.5">GAMING CO.</span>
+          </div>
+        </a>
+        <span class="text-white/20 hidden sm:inline">/</span>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="font-display text-xs sm:text-sm text-white truncate">LAST CARD STANDING</span>
+          <span class="hidden md:inline-block bg-retro-orange/20 text-retro-orange border border-retro-orange/40 text-[9px] font-display px-2 py-0.5 rounded-full">PLAYABLE DEMO</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-speed" onclick="toggleSpeed()" class="bg-white/10 hover:bg-white/15 text-retro-cream border border-white/10 px-2 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-headline font-bold transition" title="Toggle bot speed">
+          ⚡ 1x
+        </button>
+        <button onclick="openStatsModal()" class="bg-white/10 hover:bg-white/15 text-retro-gold border border-retro-gold/30 px-2 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-headline font-bold transition flex items-center gap-1" title="View Demo Stats & Leaderboard">
+          <span>📊</span>
+          <span class="hidden sm:inline">Stats</span>
+          <span id="header-games-badge" class="bg-retro-gold/20 text-retro-gold px-1.5 rounded text-[9px] font-display">0</span>
+        </button>
+        <button onclick="openRulesModal()" class="bg-white/10 hover:bg-white/15 text-retro-cream border border-white/10 px-2 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-headline font-bold transition">
+          ? Rules
+        </button>
+        <button onclick="confirmRestart()" class="bg-white/10 hover:bg-white/15 text-white border border-white/10 px-2 sm:px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-headline font-bold transition">
+          ↻ New
+        </button>
+        <a href="index.html#kickstarter" onclick="trackAnalyticsEvent('kickstarter_cta_click', { location: 'header' })" class="bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint border border-retro-mint/35 px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-display tracking-wider transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-retro-mint animate-pulse"></span>
+          <span class="hidden sm:inline">KICKSTARTER</span>
+          <span class="sm:hidden">KS</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LIVE STATUS BANNER & ACTION LOG BAR -->
+  <section class="bg-[#1B1816] border-b border-white/10 shrink-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-retro-gold shrink-0 animate-pulse"></span>
+        <p id="status-banner" class="text-xs sm:text-sm font-headline font-bold text-white truncate">
+          Shuffling 70-card retro deck...
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="round-badge" class="hidden sm:inline-block text-[10px] font-headline uppercase tracking-wider text-white/50 bg-black/40 border border-white/10 px-2.5 py-1 rounded-md">
+          Turn 1
+        </span>
+        <button id="btn-toggle-log" onclick="toggleLogDrawer()" class="text-[11px] font-headline font-bold text-retro-gold hover:text-white bg-black/40 border border-white/10 px-2.5 py-1 rounded-md transition flex items-center gap-1">
+          <span>Log</span>
+          <span id="log-count" class="bg-retro-gold/20 text-retro-gold px-1.5 rounded text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Action Log Panel -->
+    <div id="log-drawer" class="hidden border-t border-white/10 bg-[#12100F]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-headline uppercase tracking-widest text-retro-gold font-bold">Live Action Log</span>
+          <button onclick="toggleLogDrawer()" class="text-[10px] font-headline text-white/50 hover:text-white">Hide ✕</button>
+        </div>
+        <div id="action-log-list" class="max-h-36 overflow-y-auto retro-scroll space-y-1 text-xs font-sans">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN TABLETOP ARENA -->
+  <main class="flex-grow table-surface flex flex-col justify-between">
+    <div class="max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-3 sm:py-5 flex-grow flex flex-col justify-between gap-3 sm:gap-5">
+
+      <!-- 1. AI OPPONENTS ROW (3 BOTS) -->
+      <section aria-label="Computer Opponents">
+        <div id="opponents-grid" class="grid grid-cols-3 gap-2 sm:gap-4">
+          <!-- Bot 1, Bot 2, Bot 3 rendered via JS -->
+        </div>
+      </section>
+
+      <!-- 2. CENTER TABLE: DRAW PILE, LIVE FLIP REVEAL, DISCARD PILES -->
+      <section aria-label="Center Table" class="my-auto">
+        <div class="bg-[#181614]/90 border-2 border-white/10 rounded-2xl sm:rounded-3xl p-3 sm:p-5 retro-shadow">
+          <div class="grid grid-cols-12 gap-2.5 sm:gap-5 items-center">
+
+            <!-- LEFT: DRAW PILE -->
+            <div class="col-span-3 sm:col-span-3 flex flex-col items-center justify-center">
+              <div class="relative w-16 sm:w-24 md:w-28 card-ratio rounded-lg sm:rounded-xl bg-retro-cream border-2 border-black deck-stack overflow-hidden">
+                <img src="back of cards.png" alt="Draw Pile" class="w-full h-full object-cover" onerror="this.style.display='none';">
+                <div class="absolute bottom-1 right-1 bg-black/85 text-retro-gold font-display text-[10px] sm:text-xs px-1.5 py-0.5 rounded-md border border-retro-gold/40">
+                  <span id="draw-pile-count">54</span>
+                </div>
+              </div>
+              <span class="mt-2 text-[9px] sm:text-[11px] font-headline uppercase tracking-wider text-white/60 font-bold text-center">Draw Pile</span>
+            </div>
+
+            <!-- CENTER: ACTIVE FLIP / REVEAL STAGE -->
+            <div class="col-span-6 sm:col-span-6 flex flex-col items-center justify-center min-h-[120px] sm:min-h-[170px] bg-black/35 border border-white/10 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 text-center relative overflow-hidden">
+              <div id="reveal-stage" class="w-full flex flex-col items-center justify-center gap-2">
+                <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">
+                  Table Center
+                </div>
+                <p class="text-[11px] sm:text-sm text-retro-cream/75 max-w-xs leading-snug">
+                  Pick one of your face-up cards below and call <strong class="text-retro-gold">HIGHER</strong>, <strong class="text-retro-teal">LOWER</strong>, or <strong class="text-retro-mint">MATCH</strong>.
+                </p>
+              </div>
+            </div>
+
+            <!-- RIGHT: NUMBER DISCARD & ACTION DISCARD -->
+            <div class="col-span-3 sm:col-span-3 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
+              <!-- Number Discard -->
+              <div class="flex flex-col items-center">
+                <div id="number-discard-slot" class="relative w-12 sm:w-20 card-ratio rounded-lg bg-black/50 border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden">
+                  <span class="text-[8px] sm:text-[10px] font-headline text-white/30 text-center px-1">EMPTY</span>
+                </div>
+                <span class="mt-1 text-[8px] sm:text-[10px] font-headline uppercase text-white/55 font-bold text-center">
+                  Num <span id="num-discard-count" class="text-retro-gold">(0)</span>
+                </span>
+              </div>
+
+              <!-- Action Discard -->
+              <div class="flex flex-col items-center">
+                <div id="action-discard-slot" class="relative w-12 sm:w-20 card-ratio rounded-lg bg-black/50 border-2 border-dashed border-retro-burgundy/50 flex items-center justify-center overflow-hidden">
+                  <span class="text-[8px] sm:text-[10px] font-headline text-white/30 text-center px-1">EMPTY</span>
+                </div>
+                <span class="mt-1 text-[8px] sm:text-[10px] font-headline uppercase text-white/55 font-bold text-center">
+                  Act <span id="act-discard-count" class="text-retro-orange">(0)</span>
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HUMAN PLAYER DOCK -->
+      <section aria-label="Your Hand and Controls">
+        <div id="human-panel" class="bg-retro-charcoal/95 border-2 border-white/15 rounded-2xl sm:rounded-3xl p-3 sm:p-5 retro-shadow transition-colors duration-300">
+
+          <!-- Human Header Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="font-display text-sm sm:text-lg text-white">YOU</span>
+              <span id="human-turn-pill" class="text-[10px] sm:text-xs font-display px-2.5 py-0.5 rounded-full bg-retro-orange text-white">
+                YOUR TURN
+              </span>
+            </div>
+
+            <!-- Held Action Card Slot (Max 1) -->
+            <div id="human-held-action-wrap" class="flex items-center gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Context Prompt Banner (shown during targeting / defense / SPLIT / DOUBLE DOWN) -->
+          <div id="human-prompt-bar" class="hidden mb-3 bg-retro-orange/15 border border-retro-orange/50 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <p id="human-prompt-text" class="text-xs sm:text-sm font-headline font-bold text-retro-cream"></p>
+            <button id="human-prompt-cancel" onclick="cancelHumanTarget()" class="hidden shrink-0 bg-white/15 hover:bg-white/25 text-white text-[11px] font-headline font-bold px-3 py-1.5 rounded-lg transition">
+              Cancel
+            </button>
+          </div>
+
+          <!-- Cards + Controls Layout -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-center">
+
+            <!-- Human Base Cards (up to 4) -->
+            <div id="human-cards-row" class="lg:col-span-7 flex items-center justify-center sm:justify-start gap-2 sm:gap-3.5 min-h-[116px] sm:min-h-[155px]">
+              <!-- Rendered via JS -->
+            </div>
+
+            <!-- Prediction Buttons -->
+            <div id="human-controls" class="lg:col-span-5 flex flex-col gap-2">
+              <!-- Standard Higher / Match / Lower controls -->
+              <div id="controls-standard" class="grid grid-cols-3 gap-2">
+                <button id="btn-higher" onclick="submitHumanPrediction('HIGHER')" disabled class="bg-retro-gold hover:bg-amber-400 disabled:opacity-35 disabled:cursor-not-allowed text-black font-display text-xs sm:text-sm py-3.5 sm:py-4 px-2 rounded-xl transition retro-shadow-sm flex flex-col items-center justify-center gap-0.5 active:translate-y-0.5">
+                  <span class="text-base sm:text-lg leading-none">▲</span>
+                  <span>HIGHER</span>
+                </button>
+                <button id="btn-match" onclick="submitHumanPrediction('MATCH')" disabled class="bg-retro-mint hover:bg-emerald-300 disabled:opacity-35 disabled:cursor-not-allowed text-black font-display text-xs sm:text-sm py-3.5 sm:py-4 px-2 rounded-xl transition retro-shadow-sm flex flex-col items-center justify-center gap-0.5 active:translate-y-0.5">
+                  <span class="text-base sm:text-lg leading-none">=</span>
+                  <span>MATCH</span>
+                </button>
+                <button id="btn-lower" onclick="submitHumanPrediction('LOWER')" disabled class="bg-retro-teal hover:bg-teal-500 disabled:opacity-35 disabled:cursor-not-allowed text-white font-display text-xs sm:text-sm py-3.5 sm:py-4 px-2 rounded-xl transition retro-shadow-sm flex flex-col items-center justify-center gap-0.5 active:translate-y-0.5">
+                  <span class="text-base sm:text-lg leading-none">▼</span>
+                  <span>LOWER</span>
+                </button>
+              </div>
+
+              <!-- SPLIT Inside / Outside controls -->
+              <div id="controls-split" class="hidden grid grid-cols-2 gap-2.5">
+                <button onclick="submitHumanSplit('INSIDE')" class="bg-retro-gold hover:bg-amber-400 text-black font-display text-xs sm:text-sm py-3.5 sm:py-4 px-3 rounded-xl transition retro-shadow-sm flex flex-col items-center justify-center gap-0.5 active:translate-y-0.5">
+                  <span>◄ INSIDE ►</span>
+                  <span class="font-sans text-[10px] font-bold opacity-80">Between next 2 draws</span>
+                </button>
+                <button onclick="submitHumanSplit('OUTSIDE')" class="bg-retro-orange hover:bg-orange-500 text-white font-display text-xs sm:text-sm py-3.5 sm:py-4 px-3 rounded-xl transition retro-shadow-sm flex flex-col items-center justify-center gap-0.5 active:translate-y-0.5">
+                  <span>◄ OUTSIDE ►</span>
+                  <span class="font-sans text-[10px] font-bold opacity-90">Outside next 2 draws</span>
+                </button>
+              </div>
+
+              <p id="controls-hint" class="text-[10px] sm:text-xs text-white/55 text-center font-headline">
+                Tap a card above, then call HIGHER, MATCH, or LOWER. Ties lose unless MATCH is called!
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1: ACTION CARD DRAWN DECISION                      -->
+  <!-- ======================================================== -->
+  <div id="modal-action-drawn" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-retro-charcoal border-2 border-retro-gold rounded-3xl max-w-md w-full p-5 sm:p-6 retro-shadow text-center space-y-4 my-auto">
+      <div class="inline-flex items-center gap-2 bg-retro-orange/20 text-retro-orange px-3 py-1 rounded-full text-[11px] font-display uppercase">
+        ★ ACTION CARD DRAWN!
+      </div>
+
+      <div class="flex justify-center">
+        <div class="w-40 sm:w-48 card-ratio rounded-2xl bg-retro-cream border-2 border-black p-1 shadow-2xl overflow-hidden animate-card-flip">
+          <img id="drawn-action-img" src="" alt="Action Card" class="w-full h-full object-cover rounded-xl">
+        </div>
+      </div>
+
+      <div>
+        <h3 id="drawn-action-title" class="font-display text-2xl text-white">SWAP</h3>
+        <p id="drawn-action-desc" class="text-xs sm:text-sm text-retro-cream/80 mt-1.5 leading-relaxed"></p>
+      </div>
+
+      <div id="drawn-action-buttons" class="flex flex-col gap-2 pt-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 2: REORDER (INSPECT & REORDER TOP 3 CARDS)         -->
+  <!-- ======================================================== -->
+  <div id="modal-reorder" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-retro-charcoal border-2 border-retro-teal rounded-3xl max-w-xl w-full p-5 sm:p-6 retro-shadow space-y-4 my-auto">
+      <div class="text-center">
+        <span class="text-[10px] font-headline uppercase tracking-widest text-retro-teal font-bold">REORDER Action Card</span>
+        <h3 class="font-display text-xl sm:text-2xl text-white mt-0.5">STACK THE TOP 3 CARDS</h3>
+        <p class="text-xs text-retro-cream/75 mt-1">
+          Use the arrows to put your favorite card in slot <strong class="text-retro-gold">#1 (Next Flip)</strong>.
+        </p>
+      </div>
+
+      <div id="reorder-cards-list" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button onclick="confirmReorderModal()" class="w-full bg-retro-teal hover:bg-teal-500 text-white font-display text-xs sm:text-sm tracking-wider py-3.5 rounded-xl transition retro-shadow-sm">
+        CONFIRM DECK ORDER
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 3: TRAP (PICK 1 OF TOP 3 TO HIDE AS TRAP)          -->
+  <!-- ======================================================== -->
+  <div id="modal-trap" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-retro-charcoal border-2 border-retro-orange rounded-3xl max-w-xl w-full p-5 sm:p-6 retro-shadow space-y-4 my-auto">
+      <div class="text-center">
+        <span class="text-[10px] font-headline uppercase tracking-widest text-retro-orange font-bold">TRAP Action Card • Step 1 of 2</span>
+        <h3 class="font-display text-xl sm:text-2xl text-white mt-0.5">CHOOSE YOUR TRAP CARD</h3>
+        <p class="text-xs text-retro-cream/75 mt-1">
+          Tap 1 card below to place <strong class="text-white">face-down</strong> on an opponent's card. The other 2 return to the top of the Draw Pile.
+        </p>
+      </div>
+
+      <div id="trap-cards-list" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="trap-cancel-wrap" class="hidden pt-1">
+        <button onclick="cancelTrapModal()" class="w-full bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-xs py-2.5 rounded-xl transition">
+          Cancel & Keep TRAP in Hand
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 4: QUICK RULES REFERENCE                           -->
+  <!-- ======================================================== -->
+  <div id="modal-rules" onclick="if(event.target===this) closeRulesModal()" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative bg-retro-charcoal border-2 border-white/20 rounded-3xl max-w-2xl w-full p-5 sm:p-7 retro-shadow space-y-4 my-auto max-h-[90vh] overflow-y-auto retro-scroll">
+      <button onclick="closeRulesModal()" class="absolute top-4 right-4 text-white/60 hover:text-white bg-white/10 hover:bg-white/20 w-8 h-8 rounded-full flex items-center justify-center transition">✕</button>
+
+      <div>
+        <span class="text-[10px] font-headline uppercase tracking-widest text-retro-gold font-bold">Official Quick Guide</span>
+        <h3 class="font-display text-2xl text-white mt-0.5">HOW TO PLAY</h3>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 text-xs font-headline font-bold">
+        <button id="rules-tab-summary" onclick="switchRulesTab('summary')" class="px-3.5 py-2 rounded-xl bg-retro-orange text-white transition">Quick Rules</button>
+        <button id="rules-tab-howto" onclick="switchRulesTab('howto')" class="px-3.5 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition">Rule Card</button>
+        <button id="rules-tab-actions" onclick="switchRulesTab('actions')" class="px-3.5 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition">Action Cards</button>
+      </div>
+
+      <!-- Tab: Summary -->
+      <div id="rules-pane-summary" class="space-y-3 text-xs sm:text-sm text-retro-cream/85 leading-relaxed">
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-display text-retro-gold text-sm">CORE TURN</h4>
+          <p>• Everyone starts with <strong>4 face-up Number cards</strong> (from a 70-card deck: four each of 1–14, plus two each of 7 Action cards).</p>
+          <p>• Pick one of your cards and predict <strong>HIGHER</strong>, <strong>LOWER</strong>, or <strong>MATCH</strong>, then flip the Draw Pile.</p>
+          <p>• <strong>Right guess:</strong> You survive and the flipped card replaces your card! (Calling <strong>MATCH</strong> right also lets you <strong>FORCE</strong> any opponent to guess right away!)</p>
+          <p>• <strong>Wrong guess (or Tie without calling MATCH):</strong> Your card is lost to the Number Discard. Lose all 4 cards and you're out!</p>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 space-y-1.5">
+          <h4 class="font-display text-retro-teal text-sm">7 ACTION CARDS (MAX 1 HELD)</h4>
+          <p class="text-retro-gold/90"><em>Playing an Action Card — either immediately when flipped or later from your hand — counts as your turn (you don't flip again).</em></p>
+          <p>• <strong>FORCE:</strong> Make an opponent immediately predict on a card you pick.</p>
+          <p>• <strong>DOUBLE DOWN:</strong> Force an opponent to make 2 consecutive guesses on 1 card.</p>
+          <p>• <strong>SWAP:</strong> Swap one of your cards with an opponent's card (cannot swap a LOOP card).</p>
+          <p>• <strong>REORDER:</strong> Peek at the top 3 Draw Pile cards and stack them in any order.</p>
+          <p>• <strong>TRAP:</strong> Peek at the top 3 cards, hide 1 face-down on an opponent's card for their next turn.</p>
+          <p>• <strong>LOOP:</strong> Lock an opponent onto 1 card every turn until they miss (card doesn't replace on wins).</p>
+          <p>• <strong>SPLIT:</strong> Opponent must guess if their card is strictly INSIDE or OUTSIDE the next 2 Number cards.</p>
+        </div>
+      </div>
+
+      <!-- Tab: Official How to Play PNG -->
+      <div id="rules-pane-howto" class="hidden flex justify-center">
+        <img src="how to play.png" alt="Official How to Play Card" class="max-h-[60vh] rounded-2xl border-2 border-black shadow-xl object-contain">
+      </div>
+
+      <!-- Tab: Official Action Cards PNG -->
+      <div id="rules-pane-actions" class="hidden flex justify-center">
+        <img src="action cards.png" alt="Official Action Cards Reference" class="max-h-[60vh] rounded-2xl border-2 border-black shadow-xl object-contain">
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 5: ELIMINATION / GAME OVER + KICKSTARTER CTA       -->
+  <!-- ======================================================== -->
+  <div id="modal-gameover" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-retro-charcoal border-2 border-retro-gold rounded-3xl max-w-md w-full p-6 sm:p-8 retro-shadow text-center space-y-5 my-auto">
+      <div id="gameover-badge" class="inline-flex items-center gap-2 bg-retro-gold/20 text-retro-gold px-3.5 py-1 rounded-full text-xs font-display uppercase border border-retro-gold/40">
+        ★ VICTORY
+      </div>
+
+      <div>
+        <h2 id="gameover-title" class="font-display text-3xl sm:text-4xl text-white leading-tight">LAST CARD STANDING!</h2>
+        <p id="gameover-subtitle" class="text-xs sm:text-sm text-retro-cream/80 mt-2 leading-relaxed">
+          You outlasted all three bots at the table.
+        </p>
+      </div>
+
+      <!-- Mini Match Stats -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-black/45 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Turns</span>
+          <p id="stat-turns" class="font-display text-base text-retro-gold mt-0.5">0</p>
+        </div>
+        <div class="bg-black/45 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Correct</span>
+          <p id="stat-correct" class="font-display text-base text-retro-mint mt-0.5">0</p>
+        </div>
+        <div class="bg-black/45 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Actions</span>
+          <p id="stat-actions" class="font-display text-base text-retro-orange mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- All-Time Tracker Summary Strip -->
+      <div id="gameover-tracker-strip" class="bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
+        <div class="text-[11px] font-headline text-retro-cream/80 leading-snug">
+          <span class="text-white/50 uppercase text-[9px] block font-bold tracking-wider">All-Time Record</span>
+          <span id="gameover-tracker-text" class="font-bold text-white">0 Demos • You: 0W • Bots: 0W</span>
+        </div>
+        <button onclick="openStatsModal()" class="shrink-0 bg-retro-gold/15 hover:bg-retro-gold/25 text-retro-gold border border-retro-gold/30 text-[10px] font-display px-2.5 py-1.5 rounded-lg transition">
+          📊 STATS
+        </button>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="space-y-2.5 pt-1">
+        <button id="btn-watch-bots" onclick="watchBotsFinish()" class="hidden w-full bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-xs py-3 rounded-xl border border-white/20 transition">
+          WATCH BOTS FINISH THE MATCH
+        </button>
+
+        <button onclick="startNewGame()" class="w-full bg-retro-orange hover:bg-orange-600 text-white font-display text-xs sm:text-sm tracking-wider py-3.5 rounded-xl transition retro-shadow-sm">
+          PLAY AGAIN
+        </button>
+      </div>
+
+      <!-- Subtle Kickstarter Pre-Launch CTA + Back to Website -->
+      <div class="pt-4 border-t border-white/10 space-y-2.5">
+        <p class="text-[11px] text-retro-cream/70 leading-relaxed">
+          Like the tabletop chaos? Bring the real 330gsm casino-stock deck to your game nights.
+        </p>
+        <a href="index.html#kickstarter" onclick="trackAnalyticsEvent('kickstarter_cta_click', { location: 'gameover_modal' })" class="inline-flex items-center justify-center gap-2 w-full bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint border border-retro-mint/40 font-display text-xs tracking-wider py-3 rounded-xl transition">
+          <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
+          <span>BACK ON KICKSTARTER / GET LAUNCH ALERTS →</span>
+        </a>
+        <a href="index.html" class="inline-flex items-center justify-center gap-1.5 w-full bg-white/5 hover:bg-white/15 text-retro-cream/85 hover:text-white border border-white/15 font-headline font-bold text-xs py-2.5 rounded-xl transition">
+          <span>← Back to Merc Gaming Co.</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 6: DEMO STATS & LEADERBOARD TRACKER                -->
+  <!-- ======================================================== -->
+  <div id="modal-stats" onclick="if(event.target===this) closeStatsModal()" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative bg-retro-charcoal border-2 border-retro-gold/60 rounded-3xl max-w-xl w-full p-5 sm:p-7 retro-shadow space-y-5 my-auto max-h-[90vh] overflow-y-auto retro-scroll">
+      <button onclick="closeStatsModal()" class="absolute top-4 right-4 text-white/60 hover:text-white bg-white/10 hover:bg-white/20 w-8 h-8 rounded-full flex items-center justify-center transition">✕</button>
+
+      <div>
+        <span class="text-[10px] font-headline uppercase tracking-widest text-retro-gold font-bold">Demo Tracker &amp; Leaderboard</span>
+        <h3 class="font-display text-2xl text-white mt-0.5">TABLE STATS</h3>
+      </div>
+
+      <!-- Top 4 KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+        <div class="bg-black/45 border border-white/10 rounded-xl p-3">
+          <span class="text-[9px] font-headline uppercase text-white/50">Demos Played</span>
+          <p id="tracker-games-played" class="font-display text-xl text-white mt-0.5">0</p>
+          <span id="tracker-games-completed" class="text-[9px] font-headline text-white/45">0 finished</span>
+        </div>
+        <div class="bg-black/45 border border-white/10 rounded-xl p-3">
+          <span class="text-[9px] font-headline uppercase text-white/50">Your Win Rate</span>
+          <p id="tracker-win-rate" class="font-display text-xl text-retro-mint mt-0.5">0%</p>
+          <span id="tracker-human-wins-sub" class="text-[9px] font-headline text-white/45">0 wins</span>
+        </div>
+        <div class="bg-black/45 border border-white/10 rounded-xl p-3">
+          <span class="text-[9px] font-headline uppercase text-white/50">Accuracy</span>
+          <p id="tracker-accuracy" class="font-display text-xl text-retro-gold mt-0.5">—</p>
+          <span id="tracker-accuracy-sub" class="text-[9px] font-headline text-white/45">0 / 0 calls</span>
+        </div>
+        <div class="bg-black/45 border border-white/10 rounded-xl p-3">
+          <span class="text-[9px] font-headline uppercase text-white/50">Best Streak</span>
+          <p id="tracker-best-streak" class="font-display text-xl text-retro-orange mt-0.5">0</p>
+          <span id="tracker-cur-streak" class="text-[9px] font-headline text-white/45">Current: 0</span>
+        </div>
+      </div>
+
+      <!-- Wins Per Player / Bot -->
+      <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display text-xs text-retro-gold uppercase tracking-wider">WINS BY PLAYER / BOT</h4>
+          <span id="tracker-nemesis" class="text-[10px] font-headline text-white/55 font-bold"></span>
+        </div>
+        <div id="tracker-wins-bars" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Fun Table Highlights -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="bg-black/35 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Exact Matches</span>
+          <p id="tracker-matches-hit" class="font-display text-base text-retro-mint mt-0.5">0</p>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Traps Sprung</span>
+          <p id="tracker-traps-sprung" class="font-display text-base text-retro-orange mt-0.5">0</p>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Fastest Win</span>
+          <p id="tracker-fastest-win" class="font-display text-base text-retro-gold mt-0.5">—</p>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-xl p-2.5">
+          <span class="text-[9px] font-headline uppercase text-white/50">Longest Game</span>
+          <p id="tracker-longest-game" class="font-display text-base text-retro-teal mt-0.5">—</p>
+        </div>
+      </div>
+
+      <!-- Action Cards Breakdown -->
+      <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display text-xs text-retro-teal uppercase tracking-wider">ACTION CARDS PLAYED</h4>
+          <span id="tracker-total-actions" class="text-[10px] font-headline text-white/60 font-bold">0 total</span>
+        </div>
+        <div id="tracker-actions-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+        <span class="text-[10px] text-white/45 font-headline">Saved locally on this device</span>
+        <button onclick="resetTrackerStats()" class="text-[10px] font-headline font-bold text-red-300/80 hover:text-red-300 bg-red-950/40 hover:bg-red-950/70 border border-red-400/20 px-3 py-1.5 rounded-lg transition">
+          Reset Stats
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- GAME ENGINE (VANILLA JAVASCRIPT)                         -->
+  <!-- ======================================================== -->
+  <script>
+    // --------------------------------------------------------
+    // 1. CONSTANTS & ACTION METADATA
+    // --------------------------------------------------------
+    const ACTION_META = {
+      'FORCE': {
+        img: 'FORCE.png',
+        short: 'Force an opponent to immediately predict on a card of your choice.',
+        color: 'text-retro-orange'
+      },
+      'TRAP': {
+        img: 'TRAP.png',
+        short: 'Peek at the top 3 cards of the Draw Pile. Hide 1 face-down on an opponent\'s card for their next turn; return 2 to top.',
+        color: 'text-retro-gold'
+      },
+      'LOOP': {
+        img: 'LOOP.png',
+        short: 'Lock an opponent\'s card so they must guess on it every turn until they miss. Cannot be SWAPPED.',
+        color: 'text-retro-teal'
+      },
+      'REORDER': {
+        img: 'REORDER.png',
+        short: 'Look at the top 3 cards of the Draw Pile and stack them in any order you want.',
+        color: 'text-retro-mint'
+      },
+      'SWAP': {
+        img: 'SWAP.png',
+        short: 'Swap one of your face-up cards with another player\'s card (cannot target a LOOP card).',
+        color: 'text-retro-gold'
+      },
+      'DOUBLE DOWN': {
+        img: 'DOUBLE DOWN.png',
+        short: 'Choose 1 opponent\'s card. They must immediately survive 2 consecutive predictions on that card.',
+        color: 'text-retro-orange'
+      },
+      'SPLIT': {
+        img: 'SPLIT.png',
+        short: 'Choose 1 opponent\'s card. They must guess if it is strictly INSIDE or OUTSIDE the next 2 Number cards.',
+        color: 'text-retro-mint'
+      }
+    };
+
+    const ACTION_TYPES = Object.keys(ACTION_META);
+    const SUIT_DOTS = ['#7D0827', '#E64A19', '#F59E0B', '#009688'];
+
+    // --------------------------------------------------------
+    // 1B. PERSISTENT DEMO TRACKER & ANALYTICS HOOKS
+    // --------------------------------------------------------
+    const TRACKER_STORAGE_KEY = 'lcs_demo_tracker_v1';
+
+    function defaultTracker() {
+      return {
+        gamesStarted: 0,
+        gamesCompleted: 0,
+        wins: { 'You': 0, 'Bot 1': 0, 'Bot 2': 0, 'Bot 3': 0 },
+        currentStreak: 0,
+        bestStreak: 0,
+        humanCorrect: 0,
+        humanWrong: 0,
+        matchesHit: 0,
+        trapsSprung: 0,
+        splitsWon: 0,
+        splitsLost: 0,
+        fastestWinTurns: null,
+        longestGameTurns: 0,
+        totalActionsPlayed: 0,
+        actionCounts: {
+          'FORCE': 0, 'TRAP': 0, 'LOOP': 0, 'REORDER': 0,
+          'SWAP': 0, 'DOUBLE DOWN': 0, 'SPLIT': 0
+        }
+      };
+    }
+
+    function loadTracker() {
+      const base = defaultTracker();
+      try {
+        if (typeof localStorage === 'undefined') return base;
+        const raw = localStorage.getItem(TRACKER_STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        return {
+          ...base,
+          ...parsed,
+          wins: { ...base.wins, ...(parsed.wins || {}) },
+          actionCounts: { ...base.actionCounts, ...(parsed.actionCounts || {}) }
+        };
+      } catch (e) {
+        return base;
+      }
+    }
+
+    let tracker = loadTracker();
+
+    function saveTracker() {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(tracker));
+        }
+      } catch (e) {}
+      updateTrackerBadges();
+    }
+
+    // Optional hook: automatically forwards events if GA4 (gtag), Plausible, or GoatCounter is added later
+    function trackAnalyticsEvent(eventName, params = {}) {
+      try {
+        if (typeof window !== 'undefined') {
+          if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+          if (typeof window.plausible === 'function') window.plausible(eventName, { props: params });
+          if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+            window.goatcounter.count({ path: `demo/${eventName}`, event: true });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function updateTrackerBadges() {
+      const badge = document.getElementById('header-games-badge');
+      if (badge) badge.textContent = tracker.gamesStarted;
+
+      const stripText = document.getElementById('gameover-tracker-text');
+      if (stripText) {
+        const botWins = (tracker.wins['Bot 1'] || 0) + (tracker.wins['Bot 2'] || 0) + (tracker.wins['Bot 3'] || 0);
+        const humanWins = tracker.wins['You'] || 0;
+        stripText.textContent = `${tracker.gamesStarted} Demo${tracker.gamesStarted === 1 ? '' : 's'} • You: ${humanWins}W • Bots: ${botWins}W`;
+      }
+    }
+
+    function renderStatsModal() {
+      const totalWins = Object.values(tracker.wins).reduce((a, b) => a + b, 0);
+      const humanWins = tracker.wins['You'] || 0;
+      const winRate = tracker.gamesCompleted > 0 ? Math.round((humanWins / tracker.gamesCompleted) * 100) : 0;
+      const totalCalls = tracker.humanCorrect + tracker.humanWrong;
+      const acc = totalCalls > 0 ? `${Math.round((tracker.humanCorrect / totalCalls) * 100)}%` : '—';
+
+      document.getElementById('tracker-games-played').textContent = tracker.gamesStarted;
+      document.getElementById('tracker-games-completed').textContent = `${tracker.gamesCompleted} finished`;
+      document.getElementById('tracker-win-rate').textContent = `${winRate}%`;
+      document.getElementById('tracker-human-wins-sub').textContent = `${humanWins} win${humanWins === 1 ? '' : 's'}`;
+      document.getElementById('tracker-accuracy').textContent = acc;
+      document.getElementById('tracker-accuracy-sub').textContent = `${tracker.humanCorrect} / ${totalCalls} calls`;
+      document.getElementById('tracker-best-streak').textContent = tracker.bestStreak;
+      document.getElementById('tracker-cur-streak').textContent = `Current: ${tracker.currentStreak}`;
+
+      document.getElementById('tracker-matches-hit').textContent = tracker.matchesHit;
+      document.getElementById('tracker-traps-sprung').textContent = tracker.trapsSprung;
+      document.getElementById('tracker-fastest-win').textContent = tracker.fastestWinTurns ? `${tracker.fastestWinTurns}T` : '—';
+      document.getElementById('tracker-longest-game').textContent = tracker.longestGameTurns ? `${tracker.longestGameTurns}T` : '—';
+      document.getElementById('tracker-total-actions').textContent = `${tracker.totalActionsPlayed} total`;
+
+      // Find top winning bot (nemesis)
+      const bots = ['Bot 1', 'Bot 2', 'Bot 3'];
+      const topBot = bots.slice().sort((a, b) => (tracker.wins[b] || 0) - (tracker.wins[a] || 0))[0];
+      const nemesisEl = document.getElementById('tracker-nemesis');
+      if (nemesisEl) {
+        nemesisEl.textContent = (tracker.wins[topBot] || 0) > 0 ? `Top Bot: ${topBot} (${tracker.wins[topBot]}W)` : 'No winner yet';
+      }
+
+      // Render Wins Leaderboard bars
+      const barColors = {
+        'You': 'bg-retro-mint',
+        'Bot 1': 'bg-retro-gold',
+        'Bot 2': 'bg-retro-orange',
+        'Bot 3': 'bg-retro-teal'
+      };
+      const playersOrder = ['You', 'Bot 1', 'Bot 2', 'Bot 3'];
+      const maxW = Math.max(1, ...playersOrder.map(n => tracker.wins[n] || 0));
+      document.getElementById('tracker-wins-bars').innerHTML = playersOrder.map(name => {
+        const w = tracker.wins[name] || 0;
+        const pctOfCompleted = totalWins > 0 ? Math.round((w / totalWins) * 100) : 0;
+        const barWidth = w > 0 ? Math.max(8, Math.round((w / maxW) * 100)) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-headline">
+              <span class="${name === 'You' ? 'text-retro-mint font-bold' : 'text-white/85 font-bold'}">${name}</span>
+              <span class="text-white/65"><strong class="text-white font-display">${w}</strong> win${w === 1 ? '' : 's'} (${pctOfCompleted}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full ${barColors[name]} rounded-full transition-all duration-300" style="width: ${barWidth}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Action Cards Breakdown
+      document.getElementById('tracker-actions-grid').innerHTML = ACTION_TYPES.map(act => `
+        <div class="bg-black/45 border border-white/10 rounded-xl px-2 py-2">
+          <span class="block text-[9px] font-headline uppercase text-white/55 truncate">${act}</span>
+          <span class="font-display text-sm text-retro-gold">${tracker.actionCounts[act] || 0}</span>
+        </div>
+      `).join('');
+    }
+
+    function openStatsModal() {
+      renderStatsModal();
+      document.getElementById('modal-stats').classList.remove('hidden');
+    }
+
+    function closeStatsModal() {
+      document.getElementById('modal-stats').classList.add('hidden');
+    }
+
+    function resetTrackerStats() {
+      tracker = defaultTracker();
+      saveTracker();
+      renderStatsModal();
+    }
+
+    // --------------------------------------------------------
+    // 2. GAME STATE
+    // --------------------------------------------------------
+    let gameSessionId = 0;
+    let speedMultiplier = 1; // 1 = normal (~950ms), 2 = fast (~450ms)
+
+    let state = {
+      players: [],
+      drawPile: [],
+      numberDiscard: [],
+      actionDiscard: [],
+      activePlayerIdx: 0,
+      turnCount: 0,
+      gameOver: false,
+      humanSpectating: false,
+      stats: { humanCorrect: 0, humanWrong: 0, actionsPlayed: 0 },
+      logs: [],
+      // UI interaction state
+      selectedHumanSlotId: null,
+      highlightSlotKey: null, // "playerIdx:slotId"
+      humanMode: 'IDLE', // IDLE | TURN | DEFEND_PREDICT | DEFEND_SPLIT | TARGET_OPP | SWAP_OWN | SWAP_OPP | TRAP_TARGET
+      targetContext: null, // { action, canCancel, ownSlotId, trapCard, remainingTwo, label }
+      pendingResolve: null,
+      pendingModalResolve: null,
+      reorderCards: [],
+      trapPeekCards: []
+    };
+
+    class GameResetError extends Error {
+      constructor() { super('GAME_RESET'); }
+    }
+
+    function checkSession(sid) {
+      if (sid !== gameSessionId) throw new GameResetError();
+    }
+
+    function sleep(ms, sid) {
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          if (sid !== gameSessionId) reject(new GameResetError());
+          else resolve();
+        }, Math.max(120, Math.round(ms / speedMultiplier)));
+      });
+    }
+
+    // --------------------------------------------------------
+    // 3. DECK CREATION & SHUFFLE
+    // --------------------------------------------------------
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildFullDeck() {
+      let uid = 1;
+      const numberCards = [];
+      for (let val = 1; val <= 14; val++) {
+        for (let suit = 0; suit < 4; suit++) {
+          numberCards.push({
+            uid: `num-${uid++}`,
+            kind: 'number',
+            value: val,
+            suit,
+            img: `${val}.png`,
+            label: `${val}`
+          });
+        }
+      }
+      const actionCards = [];
+      for (const act of ACTION_TYPES) {
+        for (let copy = 0; copy < 2; copy++) {
+          actionCards.push({
+            uid: `act-${uid++}`,
+            kind: 'action',
+            action: act,
+            img: ACTION_META[act].img,
+            label: act
+          });
+        }
+      }
+      return { numberCards, actionCards };
+    }
+
+    // --------------------------------------------------------
+    // 4. LOGGING & STATUS BANNER
+    // --------------------------------------------------------
+    function addLog(text, tone = 'info') {
+      const colors = {
+        info: 'text-retro-cream/85',
+        good: 'text-retro-mint',
+        bad: 'text-retro-orange',
+        action: 'text-retro-gold',
+        elim: 'text-red-400 font-bold'
+      };
+      const dotColors = {
+        info: 'bg-retro-gold',
+        good: 'bg-retro-mint',
+        bad: 'bg-retro-orange',
+        action: 'bg-retro-gold',
+        elim: 'bg-red-500'
+      };
+
+      state.logs.unshift({ text, tone, turn: state.turnCount });
+      if (state.logs.length > 60) state.logs.pop();
+
+      const banner = document.getElementById('status-banner');
+      const dot = document.getElementById('status-dot');
+      if (banner) {
+        banner.textContent = text;
+        banner.className = `text-xs sm:text-sm font-headline font-bold truncate ${colors[tone] || 'text-white'}`;
+      }
+      if (dot) {
+        dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[tone] || 'bg-retro-gold'}`;
+      }
+
+      const countEl = document.getElementById('log-count');
+      if (countEl) countEl.textContent = state.logs.length;
+
+      const listEl = document.getElementById('action-log-list');
+      if (listEl) {
+        listEl.innerHTML = state.logs.map((entry, idx) => `
+          <div class="flex items-start gap-2 py-0.5 ${idx === 0 ? 'bg-white/5 px-2 rounded-md' : 'px-2'}">
+            <span class="text-[10px] font-headline text-white/35 shrink-0 mt-0.5">T${entry.turn || 1}</span>
+            <span class="${colors[entry.tone] || 'text-white/80'}">${entry.text}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setRevealStage(html) {
+      const stage = document.getElementById('reveal-stage');
+      if (stage) stage.innerHTML = html;
+    }
+
+    // --------------------------------------------------------
+    // 5. DECK HELPER: DRAW & RESHUFFLE (ONLY NUMBER DISCARD!)
+    // --------------------------------------------------------
+    async function ensureDrawPileHas(minCount, sid) {
+      if (state.drawPile.length >= minCount) return;
+      if (state.numberDiscard.length === 0) return;
+
+      const reshuffled = shuffle(state.numberDiscard);
+      state.numberDiscard = [];
+      // Append to bottom so existing top cards stay intact during REORDER/TRAP
+      state.drawPile.push(...reshuffled);
+      addLog(`Draw Pile low — reshuffled ${reshuffled.length} cards from Number Discard! (Action Discard stays out)`, 'info');
+      renderAll();
+      await sleep(550, sid);
+    }
+
+    async function drawTopCard(sid) {
+      if (state.drawPile.length === 0) {
+        if (state.numberDiscard.length === 0) return null;
+        state.drawPile = shuffle(state.numberDiscard);
+        state.numberDiscard = [];
+        addLog(`Draw Pile empty — reshuffled ${state.drawPile.length} Number Discard cards!`, 'info');
+        renderAll();
+        await sleep(600, sid);
+      }
+      return state.drawPile.shift();
+    }
+
+    // --------------------------------------------------------
+    // 6. HELPER QUERIES
+    // --------------------------------------------------------
+    function getAlivePlayers() {
+      return state.players.filter(p => !p.eliminated && p.slots.length > 0);
+    }
+
+    function getOpponentsWithCards(playerIdx) {
+      return state.players.filter(p => p.id !== playerIdx && !p.eliminated && p.slots.length > 0);
+    }
+
+    function getSlot(playerIdx, slotId) {
+      return state.players[playerIdx].slots.find(s => s.id === slotId) || null;
+    }
+
+    function getMandatorySlot(player) {
+      const trapped = player.slots.find(s => s.trap !== null);
+      if (trapped) return { slot: trapped, reason: 'TRAP' };
+      const looped = player.slots.find(s => s.looped);
+      if (looped) return { slot: looped, reason: 'LOOP' };
+      return null;
+    }
+
+    function canPlayActionCard(playerIdx, actionName) {
+      const actor = state.players[playerIdx];
+      const opps = getOpponentsWithCards(playerIdx);
+      if (actionName === 'REORDER') {
+        return (state.drawPile.length + state.numberDiscard.length) >= 2;
+      }
+      if (opps.length === 0) return false;
+      if (actionName === 'LOOP') {
+        return opps.some(o => o.slots.some(s => !s.looped));
+      }
+      if (actionName === 'SWAP') {
+        const actorHasSwappable = actor.slots.some(s => !s.looped);
+        const oppHasSwappable = opps.some(o => o.slots.some(s => !s.looped));
+        return actorHasSwappable && oppHasSwappable;
+      }
+      if (actionName === 'TRAP') {
+        const hasTarget = opps.some(o => o.slots.some(s => !s.trap));
+        return hasTarget && (state.drawPile.length + state.numberDiscard.length) >= 1;
+      }
+      if (actionName === 'SPLIT') {
+        const numCardsAvailable =
+          state.drawPile.filter(c => c.kind === 'number').length +
+          state.numberDiscard.filter(c => c.kind === 'number').length;
+        return numCardsAvailable >= 2;
+      }
+      // FORCE, DOUBLE DOWN
+      return true;
+    }
+
+    // --------------------------------------------------------
+    // 7. START / RESTART GAME
+    // --------------------------------------------------------
+    function confirmRestart() {
+      startNewGame();
+    }
+
+    function startNewGame() {
+      gameSessionId++;
+      const sid = gameSessionId;
+
+      // Close any open modals
+      hideAllModals();
+
+      const { numberCards, actionCards } = buildFullDeck();
+      const shuffledNumbers = shuffle(numberCards);
+
+      const roster = [
+        { id: 0, name: 'You', isHuman: true },
+        { id: 1, name: 'Bot 1', isHuman: false },
+        { id: 2, name: 'Bot 2', isHuman: false },
+        { id: 3, name: 'Bot 3', isHuman: false }
+      ];
+
+      let slotCounter = 1;
+      const players = roster.map(r => {
+        const dealt = shuffledNumbers.splice(0, 4);
+        return {
+          ...r,
+          slots: dealt.map(card => ({
+            id: `slot-${slotCounter++}`,
+            card,
+            looped: false,
+            trap: null
+          })),
+          heldAction: null,
+          eliminated: false
+        };
+      });
+
+      // Remaining 40 Number Cards + 14 Action Cards = 54-card Draw Pile
+      const drawPile = shuffle([...shuffledNumbers, ...actionCards]);
+
+      state = {
+        players,
+        drawPile,
+        numberDiscard: [],
+        actionDiscard: [],
+        activePlayerIdx: 0,
+        turnCount: 1,
+        gameOver: false,
+        recordedCompletion: false,
+        humanSpectating: false,
+        stats: { humanCorrect: 0, humanWrong: 0, actionsPlayed: 0 },
+        logs: [],
+        selectedHumanSlotId: players[0].slots[0].id,
+        highlightSlotKey: null,
+        humanMode: 'IDLE',
+        targetContext: null,
+        pendingResolve: null,
+        pendingModalResolve: null,
+        reorderCards: [],
+        trapPeekCards: []
+      };
+
+      setRevealStage(`
+        <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">New Table Dealt</div>
+        <p class="text-[11px] sm:text-sm text-retro-cream/80 max-w-xs leading-snug">
+          4 face-up cards each • 54 cards in the Draw Pile.<br>
+          <strong class="text-white">Your turn!</strong> Pick a card and call HIGHER, LOWER, or MATCH.
+        </p>
+      `);
+
+      tracker.gamesStarted++;
+      saveTracker();
+      trackAnalyticsEvent('demo_started', { total_started: tracker.gamesStarted });
+
+      addLog('New game started! 70-card deck dealt (4 base cards each). Your turn first!', 'info');
+      renderAll();
+
+      runGameLoop(sid).catch(err => {
+        if (!(err instanceof GameResetError)) console.error(err);
+      });
+    }
+
+    // --------------------------------------------------------
+    // 8. MAIN TURN LOOP
+    // --------------------------------------------------------
+    async function runGameLoop(sid) {
+      while (!state.gameOver) {
+        checkSession(sid);
+        if (checkVictory()) break;
+
+        const player = state.players[state.activePlayerIdx];
+        if (!player.eliminated && player.slots.length > 0) {
+          document.getElementById('round-badge').textContent = `Turn ${state.turnCount}`;
+          renderAll();
+
+          if (player.isHuman) {
+            await runHumanTurn(sid);
+          } else {
+            await runBotTurn(player.id, sid);
+          }
+
+          if (checkVictory()) break;
+          state.turnCount++;
+        }
+
+        // Advance clockwise to next alive player
+        let next = (state.activePlayerIdx + 1) % state.players.length;
+        let guard = 0;
+        while ((state.players[next].eliminated || state.players[next].slots.length === 0) && guard < 5) {
+          next = (next + 1) % state.players.length;
+          guard++;
+        }
+        state.activePlayerIdx = next;
+      }
+    }
+
+    function checkVictory() {
+      const alive = getAlivePlayers();
+      if (alive.length <= 1) {
+        state.gameOver = true;
+        state.humanMode = 'IDLE';
+        renderAll();
+        const winner = alive[0] || null;
+        showEndGameModal(winner);
+        return true;
+      }
+      return false;
+    }
+
+    // --------------------------------------------------------
+    // 9. HUMAN TURN & INTERACTION PROMPTS
+    // --------------------------------------------------------
+    async function runHumanTurn(sid) {
+      const human = state.players[0];
+
+      while (true) {
+        checkSession(sid);
+        if (human.eliminated || human.slots.length === 0 || checkVictory()) return;
+
+        const mandatory = getMandatorySlot(human);
+        if (mandatory) {
+          state.selectedHumanSlotId = mandatory.slot.id;
+        } else if (!human.slots.some(s => s.id === state.selectedHumanSlotId)) {
+          state.selectedHumanSlotId = human.slots[0].id;
+        }
+
+        state.humanMode = 'TURN';
+        state.targetContext = null;
+
+        if (mandatory && mandatory.reason === 'TRAP') {
+          addLog(`TRAP ACTIVE on your ${mandatory.slot.card.value}! Predict on it (or play a held Action card as your turn).`, 'action');
+        } else if (mandatory && mandatory.reason === 'LOOP') {
+          addLog(`LOOP ACTIVE on your ${mandatory.slot.card.value}! Guess on it (or play a held Action card as your turn).`, 'action');
+        } else if (human.heldAction) {
+          addLog(`Your turn — predict on a card, OR play your held ${human.heldAction.action} as your turn!`, 'info');
+        } else {
+          addLog('Your turn — choose a card and call HIGHER, LOWER, or MATCH!', 'info');
+        }
+
+        renderAll();
+
+        const choice = await waitForHumanInput(sid);
+
+        if (choice.type === 'PLAY_HELD_ACTION') {
+          const actionCard = human.heldAction;
+          if (!actionCard) continue;
+          const played = await executeActionCard(0, actionCard, { fromHand: true, sid });
+          if (played) {
+            if (checkVictory()) return;
+            await sleep(600, sid);
+            return; // Playing a saved Action Card counts as your turn (no deck draw)
+          }
+          // Cancelled before confirming — stay on human's turn
+          continue;
+        }
+
+        if (choice.type === 'PREDICT') {
+          const slotId = mandatory ? mandatory.slot.id : state.selectedHumanSlotId;
+          state.humanMode = 'IDLE';
+          renderAll();
+          await resolvePrediction(0, slotId, {
+            presetGuess: choice.guess,
+            sid
+          });
+          await sleep(750, sid);
+          return;
+        }
+      }
+    }
+
+    function waitForHumanInput(sid) {
+      return new Promise((resolve, reject) => {
+        if (sid !== gameSessionId) return reject(new GameResetError());
+        state.pendingResolve = (val) => {
+          state.pendingResolve = null;
+          if (sid !== gameSessionId) reject(new GameResetError());
+          else resolve(val);
+        };
+      });
+    }
+
+    function selectHumanCard(slotId) {
+      const human = state.players[0];
+      if (state.humanMode === 'TURN') {
+        const mandatory = getMandatorySlot(human);
+        if (mandatory && mandatory.slot.id !== slotId) {
+          addLog(`Locked! You must play your ${mandatory.reason} card (${mandatory.slot.card.value}) this turn.`, 'action');
+          return;
+        }
+        state.selectedHumanSlotId = slotId;
+        renderAll();
+      } else if (state.humanMode === 'SWAP_OWN') {
+        const slot = getSlot(0, slotId);
+        if (!slot || slot.looped) {
+          addLog('You cannot SWAP a LOOPed card!', 'bad');
+          return;
+        }
+        if (state.pendingResolve) {
+          state.pendingResolve({ type: 'OWN_SLOT', slotId });
+        }
+      }
+    }
+
+    function submitHumanPrediction(guess) {
+      if (state.humanMode !== 'TURN' && state.humanMode !== 'DEFEND_PREDICT') return;
+      if (!state.selectedHumanSlotId) return;
+      if (state.pendingResolve) {
+        state.pendingResolve({ type: 'PREDICT', guess });
+      }
+    }
+
+    function submitHumanSplit(guess) {
+      if (state.humanMode !== 'DEFEND_SPLIT') return;
+      if (state.pendingResolve) {
+        state.pendingResolve({ type: 'SPLIT_GUESS', guess });
+      }
+    }
+
+    function triggerPlayHeldAction() {
+      if (state.humanMode !== 'TURN') return;
+      const human = state.players[0];
+      if (!human.heldAction) return;
+      if (!canPlayActionCard(0, human.heldAction.action)) {
+        addLog(`No valid targets right now to play ${human.heldAction.action}.`, 'bad');
+        return;
+      }
+      if (state.pendingResolve) {
+        state.pendingResolve({ type: 'PLAY_HELD_ACTION' });
+      }
+    }
+
+    function selectOpponentCard(oppIdx, slotId) {
+      if (!['TARGET_OPP', 'SWAP_OPP', 'TRAP_TARGET'].includes(state.humanMode)) return;
+      const slot = getSlot(oppIdx, slotId);
+      if (!slot) return;
+
+      const ctx = state.targetContext || {};
+      if (ctx.action === 'LOOP' && slot.looped) {
+        addLog('That card is already LOOPed! Pick another card.', 'bad');
+        return;
+      }
+      if (ctx.action === 'SWAP' && slot.looped) {
+        addLog('You cannot SWAP a LOOPed card! Pick another card.', 'bad');
+        return;
+      }
+      if (ctx.action === 'TRAP' && slot.trap) {
+        addLog('That card already has a TRAP on it! Pick another card.', 'bad');
+        return;
+      }
+
+      if (state.pendingResolve) {
+        state.pendingResolve({ type: 'OPP_SLOT', oppIdx, slotId });
+      }
+    }
+
+    function cancelHumanTarget() {
+      if (state.pendingResolve) {
+        state.pendingResolve({ type: 'CANCEL' });
+      }
+    }
+
+    // --------------------------------------------------------
+    // 10. AI OPPONENT TURN & SMART STRATEGY
+    // --------------------------------------------------------
+    async function runBotTurn(botIdx, sid) {
+      const bot = state.players[botIdx];
+      addLog(`${bot.name}'s turn...`, 'info');
+      renderAll();
+      await sleep(700, sid);
+
+      // Optional: play held action card as the bot's entire turn (no deck draw)
+      if (bot.heldAction && canPlayActionCard(botIdx, bot.heldAction.action)) {
+        const shouldPlay = botShouldPlayAction(botIdx, bot.heldAction.action);
+        if (shouldPlay) {
+          const actCard = bot.heldAction;
+          const played = await executeActionCard(botIdx, actCard, { fromHand: true, sid });
+          if (played) {
+            if (checkVictory() || bot.eliminated) return;
+            await sleep(750, sid);
+            return; // Playing a saved Action Card counts as the bot's turn
+          }
+        }
+      }
+
+      // Pick which card to play
+      const mandatory = getMandatorySlot(bot);
+      let chosenSlot;
+      if (mandatory) {
+        chosenSlot = mandatory.slot;
+      } else {
+        // Smart: pick safest card (furthest from 7.5), with small variety
+        const sorted = bot.slots.slice().sort((a, b) => Math.abs(b.card.value - 7.5) - Math.abs(a.card.value - 7.5));
+        chosenSlot = sorted[0];
+      }
+
+      await resolvePrediction(botIdx, chosenSlot.id, { sid });
+      await sleep(850, sid);
+    }
+
+    function botChoosePrediction(val) {
+      if (val <= 6) return 'HIGHER';
+      if (val >= 9) return 'LOWER';
+      // 7 or 8: smart edge with risky gamble
+      const r = Math.random();
+      if (r < 0.06) return 'MATCH';
+      if (val === 7) return r < 0.65 ? 'HIGHER' : 'LOWER';
+      return r < 0.65 ? 'LOWER' : 'HIGHER';
+    }
+
+    function botShouldPlayAction(botIdx, actionName) {
+      const bot = state.players[botIdx];
+      if (actionName === 'SWAP') {
+        const bestSwap = botChooseSwapPair(botIdx);
+        return bestSwap !== null && bestSwap.gain >= 1.5;
+      }
+      return true;
+    }
+
+    function botChooseHardestOpponentSlot(botIdx, filterFn = () => true) {
+      const opps = getOpponentsWithCards(botIdx);
+      const candidates = [];
+      for (const opp of opps) {
+        for (const slot of opp.slots) {
+          if (!filterFn(slot, opp)) continue;
+          // Prioritize cards closest to 7.5, slight bias toward targeting leader or human
+          const distFromCenter = Math.abs(slot.card.value - 7.5);
+          const score = (7 - distFromCenter) * 2 + (opp.slots.length === 1 ? 2.5 : 0) + Math.random() * 0.6;
+          candidates.push({ oppIdx: opp.id, slotId: slot.id, score });
+        }
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0];
+    }
+
+    function botChooseSplitTarget(botIdx) {
+      const opps = getOpponentsWithCards(botIdx);
+      const candidates = [];
+      for (const opp of opps) {
+        for (const slot of opp.slots) {
+          // Cards around 4, 5, 10, 11 are the trickiest inside/outside gambles (~50/50)
+          const v = slot.card.value;
+          const trickiness = 5 - Math.min(Math.abs(v - 4.5), Math.abs(v - 10.5));
+          const score = trickiness * 2 + (opp.slots.length === 1 ? 2 : 0) + Math.random() * 0.8;
+          candidates.push({ oppIdx: opp.id, slotId: slot.id, score });
+        }
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0];
+    }
+
+    function botChooseSwapPair(botIdx) {
+      const bot = state.players[botIdx];
+      const mySwappable = bot.slots.filter(s => !s.looped);
+      if (!mySwappable.length) return null;
+      mySwappable.sort((a, b) => Math.abs(a.card.value - 7.5) - Math.abs(b.card.value - 7.5));
+      const worstMine = mySwappable[0];
+      const mySafety = Math.abs(worstMine.card.value - 7.5);
+
+      let best = null;
+      for (const opp of getOpponentsWithCards(botIdx)) {
+        for (const slot of opp.slots) {
+          if (slot.looped) continue;
+          const oppSafety = Math.abs(slot.card.value - 7.5);
+          const gain = oppSafety - mySafety;
+          if (!best || gain > best.gain) {
+            best = { ownSlotId: worstMine.id, oppIdx: opp.id, oppSlotId: slot.id, gain };
+          }
+        }
+      }
+      return best;
+    }
+
+    // --------------------------------------------------------
+    // 11. CORE PREDICTION RESOLUTION (HIGHER / LOWER / MATCH)
+    // --------------------------------------------------------
+    async function resolvePrediction(playerIdx, slotId, opts = {}) {
+      const { sid, presetGuess = null, reasonLabel = null, isDoubleDownFirst = false } = opts;
+      const player = state.players[playerIdx];
+      let slot = getSlot(playerIdx, slotId);
+      if (!slot || player.eliminated) return { survived: false };
+
+      state.highlightSlotKey = `${playerIdx}:${slot.id}`;
+      let guess = presetGuess;
+
+      // Get prediction if not already chosen
+      if (!guess) {
+        if (player.isHuman) {
+          state.selectedHumanSlotId = slot.id;
+          state.humanMode = 'DEFEND_PREDICT';
+          state.targetContext = {
+            label: reasonLabel
+              ? `${reasonLabel} on your ${slot.card.value}! Call HIGHER, LOWER, or MATCH.`
+              : `Predict HIGHER, LOWER, or MATCH on your ${slot.card.value}!`,
+            canCancel: false
+          };
+          renderAll();
+          const res = await waitForHumanInput(sid);
+          guess = res.guess;
+          state.humanMode = 'IDLE';
+          state.targetContext = null;
+          renderAll();
+        } else {
+          guess = botChoosePrediction(slot.card.value);
+          const prefix = reasonLabel ? `[${reasonLabel}] ` : '';
+          addLog(`${prefix}${player.name} calls ${guess} on ${slot.card.value}...`, 'info');
+          setRevealStage(`
+            <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">${prefix}${player.name}</div>
+            <div class="flex items-center justify-center gap-3 my-1">
+              <div class="w-14 sm:w-16 card-ratio rounded-lg bg-retro-cream border-2 border-black overflow-hidden">
+                <img src="${slot.card.img}" alt="${slot.card.value}" class="w-full h-full object-cover">
+              </div>
+              <div class="text-left">
+                <span class="font-display text-sm sm:text-base text-white">CALLS ${guess}</span>
+                <p class="text-[10px] text-white/60 font-headline">Flipping next card...</p>
+              </div>
+            </div>
+          `);
+          renderAll();
+          await sleep(850, sid);
+        }
+      } else {
+        // Human standard turn already picked guess
+        addLog(`You called ${guess} on ${slot.card.value}...`, 'info');
+        setRevealStage(`
+          <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">Flipping Draw Pile</div>
+          <div class="font-display text-sm sm:text-base text-white">YOU CALLED ${guess} ON ${slot.card.value}</div>
+        `);
+        renderAll();
+        await sleep(450, sid);
+      }
+
+      // Keep flipping if an Action card is pulled (per official Draw & Play rule!)
+      while (true) {
+        checkSession(sid);
+        slot = getSlot(playerIdx, slotId);
+        if (!slot || player.eliminated) return { survived: false };
+
+        let flipped = null;
+        let wasTrap = false;
+
+        if (slot.trap) {
+          flipped = slot.trap.card;
+          slot.trap = null;
+          wasTrap = true;
+          tracker.trapsSprung++;
+          saveTracker();
+          addLog(`TRAP SPRUNG on ${player.name}'s ${slot.card.value}! Flipping hidden trap card...`, 'action');
+          renderAll();
+          await sleep(650, sid);
+        } else {
+          flipped = await drawTopCard(sid);
+        }
+
+        if (!flipped) {
+          addLog('No cards left in Draw Pile — card stays safe!', 'info');
+          state.highlightSlotKey = null;
+          renderAll();
+          return { survived: true };
+        }
+
+        // ACTION CARD PULLED DURING FLIP!
+        if (flipped.kind === 'action') {
+          const prevVal = slot.card.value;
+          addLog(`${player.name} flipped Action Card: ${flipped.action}!`, 'action');
+          setRevealStage(`
+            <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-orange font-bold">ACTION CARD FLIPPED!</div>
+            <div class="w-20 sm:w-24 card-ratio rounded-xl bg-retro-cream border-2 border-black p-0.5 shadow-xl overflow-hidden animate-card-flip">
+              <img src="${flipped.img}" alt="${flipped.action}" class="w-full h-full object-cover rounded-lg">
+            </div>
+            <div class="text-[11px] font-headline font-bold text-retro-gold">${player.name} drew ${flipped.action}</div>
+          `);
+          renderAll();
+          await sleep(750, sid);
+
+          const actRes = await handleDrawnActionCard(playerIdx, flipped, !reasonLabel, sid);
+          if (checkVictory()) return { survived: true };
+          if (actRes && actRes.playedAction) {
+            // Playing a pulled Action Card ends the player's turn (no further draw)
+            state.highlightSlotKey = null;
+            renderAll();
+            return { survived: true, endedByAction: true };
+          }
+
+          // Held or discarded the Action Card — continue flipping for the prediction
+          slot = getSlot(playerIdx, slotId);
+          if (!slot || player.eliminated) return { survived: false };
+
+          addLog(`Continuing ${player.name}'s ${guess} prediction on ${slot.card.value}...`, 'info');
+          renderAll();
+          await sleep(500, sid);
+          continue;
+        }
+
+        // NUMBER CARD PULLED — COMPARE!
+        const baseVal = slot.card.value;
+        const pulledVal = flipped.value;
+        let correct = false;
+        if (guess === 'HIGHER') correct = pulledVal > baseVal;
+        else if (guess === 'LOWER') correct = pulledVal < baseVal;
+        else if (guess === 'MATCH') correct = pulledVal === baseVal;
+
+        const tieLost = (pulledVal === baseVal && guess !== 'MATCH');
+        const trapTag = wasTrap ? ' (TRAP!)' : '';
+
+        if (correct) {
+          if (player.isHuman) {
+            state.stats.humanCorrect++;
+            tracker.humanCorrect++;
+            if (guess === 'MATCH') tracker.matchesHit++;
+            saveTracker();
+          }
+
+          const keepOriginal = slot.looped || isDoubleDownFirst;
+          if (keepOriginal) {
+            state.numberDiscard.push(flipped);
+          } else {
+            state.numberDiscard.push(slot.card);
+            slot.card = flipped;
+          }
+
+          const replaceNote = slot.looped
+            ? `LOOP keeps ${baseVal}!`
+            : isDoubleDownFirst
+              ? `1/2 cleared — ${baseVal} stays for guess #2!`
+              : (guess === 'MATCH' ? `EXACT MATCH! Bonus FORCE!` : `${baseVal} → ${pulledVal}.`);
+
+          addLog(`${player.name} called ${guess} on ${baseVal} → pulled ${pulledVal}${trapTag}! Safe! ${replaceNote}`, 'good');
+
+          setRevealStage(`
+            <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-mint font-bold">
+              ✓ ${guess === 'MATCH' ? 'EXACT MATCH!' : 'CORRECT — SAFE!'}
+            </div>
+            <div class="flex items-center justify-center gap-3 my-1">
+              <div class="w-16 sm:w-24 card-ratio rounded-xl bg-retro-cream border-2 border-retro-mint p-0.5 shadow-xl overflow-hidden animate-card-flip">
+                <img src="${flipped.img}" alt="${pulledVal}" class="w-full h-full object-cover rounded-lg">
+              </div>
+              <div class="text-left space-y-0.5 max-w-[160px]">
+                <div class="font-display text-xs sm:text-sm text-white">${player.name}: ${baseVal} → ${pulledVal}</div>
+                <div class="text-[10px] sm:text-xs text-retro-mint font-headline font-bold">${replaceNote}</div>
+              </div>
+            </div>
+          `);
+          renderAll();
+          await sleep(1050, sid);
+
+          // Exact MATCH bonus: immediately FORCE an opponent!
+          if (guess === 'MATCH' && !checkVictory() && getOpponentsWithCards(playerIdx).length > 0) {
+            addLog(`${player.name} nailed MATCH and gets a FREE FORCE on any opponent!`, 'action');
+            await sleep(600, sid);
+            await runForceEffect(playerIdx, 'MATCH BONUS FORCE', sid);
+          }
+
+          state.highlightSlotKey = null;
+          renderAll();
+          return { survived: true };
+
+        } else {
+          // INCORRECT PREDICTION — LOSE THE BASE CARD!
+          if (player.isHuman) {
+            state.stats.humanWrong++;
+            tracker.humanWrong++;
+            saveTracker();
+          }
+
+          state.numberDiscard.push(slot.card, flipped);
+          if (slot.trap) {
+            if (slot.trap.card.kind === 'number') state.numberDiscard.push(slot.trap.card);
+            else state.actionDiscard.push(slot.trap.card);
+            slot.trap = null;
+          }
+          const wasLooped = slot.looped;
+          player.slots = player.slots.filter(s => s.id !== slot.id);
+
+          const tieText = tieLost ? ' (Tie loses!)' : '';
+          const loopText = wasLooped ? ' LOOP broken.' : '';
+          addLog(`${player.name} called ${guess} on ${baseVal} → pulled ${pulledVal}${trapTag}!${tieText} Lost the ${baseVal}.${loopText}`, 'bad');
+
+          setRevealStage(`
+            <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-orange font-bold">
+              ✗ WRONG${tieLost ? ' (TIE LOSES!)' : ''} — CARD LOST!
+            </div>
+            <div class="flex items-center justify-center gap-3 my-1">
+              <div class="w-16 sm:w-24 card-ratio rounded-xl bg-retro-cream border-2 border-retro-orange p-0.5 shadow-xl overflow-hidden animate-card-flip animate-shake">
+                <img src="${flipped.img}" alt="${pulledVal}" class="w-full h-full object-cover rounded-lg">
+              </div>
+              <div class="text-left space-y-0.5 max-w-[160px]">
+                <div class="font-display text-xs sm:text-sm text-white">${player.name} lost ${baseVal}!</div>
+                <div class="text-[10px] sm:text-xs text-retro-orange font-headline font-bold">Called ${guess}, pulled ${pulledVal}</div>
+              </div>
+            </div>
+          `);
+
+          // Check Elimination
+          if (player.slots.length === 0) {
+            player.eliminated = true;
+            if (player.heldAction) {
+              state.actionDiscard.push(player.heldAction);
+              player.heldAction = null;
+            }
+            addLog(`💀 ${player.name} lost their last card and is ELIMINATED!`, 'elim');
+          }
+
+          renderAll();
+          await sleep(1100, sid);
+
+          // If Human just got eliminated while 2+ bots still fight, offer Watch vs Play Again
+          if (player.isHuman && player.eliminated && getAlivePlayers().length > 1 && !state.humanSpectating) {
+            await showHumanEliminatedPrompt(sid);
+          }
+
+          state.highlightSlotKey = null;
+          renderAll();
+          return { survived: false };
+        }
+      }
+    }
+
+    // --------------------------------------------------------
+    // 12. ACTION CARD DRAWN DECISION (PLAY NOW vs HOLD)
+    // --------------------------------------------------------
+    async function handleDrawnActionCard(playerIdx, actionCard, isOwnTurn, sid) {
+      const player = state.players[playerIdx];
+      const playableNow = isOwnTurn && canPlayActionCard(playerIdx, actionCard.action);
+
+      if (player.isHuman) {
+        const decision = await openDrawnActionModal(actionCard, player.heldAction, playableNow, isOwnTurn, sid);
+        if (decision === 'PLAY') {
+          const ok = await executeActionCard(0, actionCard, { fromHand: false, sid });
+          if (ok) {
+            renderAll();
+            return { playedAction: true };
+          }
+          // Fallback if no valid target
+          state.actionDiscard.push(actionCard);
+        } else if (decision === 'HOLD') {
+          if (player.heldAction) {
+            state.actionDiscard.push(player.heldAction);
+            addLog(`Replaced held ${player.heldAction.action} with ${actionCard.action}.`, 'action');
+          } else {
+            addLog(`You held ${actionCard.action} for a future turn.`, 'action');
+          }
+          player.heldAction = actionCard;
+        } else {
+          state.actionDiscard.push(actionCard);
+          addLog(`Discarded drawn ${actionCard.action}.`, 'info');
+        }
+        renderAll();
+        return { playedAction: false };
+      }
+
+      // AI Decision
+      if (playableNow && (player.heldAction !== null || Math.random() < 0.72) && botShouldPlayAction(playerIdx, actionCard.action)) {
+        const played = await executeActionCard(playerIdx, actionCard, { fromHand: false, sid });
+        if (played) {
+          renderAll();
+          return { playedAction: true };
+        }
+        if (!player.heldAction) player.heldAction = actionCard;
+        else state.actionDiscard.push(actionCard);
+      } else if (!player.heldAction) {
+        player.heldAction = actionCard;
+        addLog(`${player.name} held their Action Card for later.`, 'action');
+      } else {
+        // Already holding 1 and chose not to play
+        state.actionDiscard.push(actionCard);
+        addLog(`${player.name} kept their held Action Card and discarded ${actionCard.action}.`, 'info');
+      }
+      renderAll();
+      return { playedAction: false };
+    }
+
+    function openDrawnActionModal(actionCard, existingHeld, playableNow, isOwnTurn, sid) {
+      return new Promise((resolve, reject) => {
+        if (sid !== gameSessionId) return reject(new GameResetError());
+
+        const modal = document.getElementById('modal-action-drawn');
+        document.getElementById('drawn-action-img').src = actionCard.img;
+        document.getElementById('drawn-action-title').textContent = actionCard.action;
+        document.getElementById('drawn-action-desc').textContent = ACTION_META[actionCard.action].short;
+
+        const btnWrap = document.getElementById('drawn-action-buttons');
+        let html = '';
+        if (playableNow) {
+          html += `<button onclick="resolveActionDrawnModal('PLAY')" class="w-full bg-retro-orange hover:bg-orange-600 text-white font-display text-xs tracking-wider py-3.5 rounded-xl transition retro-shadow-sm">PLAY ${actionCard.action} NOW (ENDS TURN)</button>`;
+        } else if (!isOwnTurn) {
+          html += `<div class="text-[11px] text-retro-gold/85 font-headline py-1">Action cards can only be played on your turn — save it for later!</div>`;
+        } else {
+          html += `<div class="text-[11px] text-white/50 font-headline py-1">No valid targets to play immediately.</div>`;
+        }
+
+        if (!existingHeld) {
+          html += `<button onclick="resolveActionDrawnModal('HOLD')" class="w-full bg-retro-gold hover:bg-amber-400 text-black font-display text-xs tracking-wider py-3 rounded-xl transition">HOLD FOR LATER &amp; KEEP FLIPPING</button>`;
+        } else {
+          html += `<button onclick="resolveActionDrawnModal('HOLD')" class="w-full bg-retro-gold hover:bg-amber-400 text-black font-display text-xs tracking-wider py-3 rounded-xl transition">SWAP HELD (${existingHeld.action}) &amp; KEEP FLIPPING</button>`;
+          html += `<button onclick="resolveActionDrawnModal('DISCARD')" class="w-full bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-xs py-2.5 rounded-xl transition">KEEP ${existingHeld.action} &amp; DISCARD THIS</button>`;
+        }
+        btnWrap.innerHTML = html;
+
+        state.pendingModalResolve = (choice) => {
+          modal.classList.add('hidden');
+          state.pendingModalResolve = null;
+          if (sid !== gameSessionId) reject(new GameResetError());
+          else resolve(choice);
+        };
+        modal.classList.remove('hidden');
+      });
+    }
+
+    function resolveActionDrawnModal(choice) {
+      if (state.pendingModalResolve) state.pendingModalResolve(choice);
+    }
+
+    // --------------------------------------------------------
+    // 13. EXECUTE ALL 7 ACTION CARDS
+    // --------------------------------------------------------
+    async function executeActionCard(actorIdx, actionCard, { fromHand, sid }) {
+      const actor = state.players[actorIdx];
+      const act = actionCard.action;
+
+      // Helper to commit action card to permanent Action Discard once confirmed
+      const commitAction = () => {
+        if (fromHand && actor.heldAction === actionCard) {
+          actor.heldAction = null;
+        }
+        state.actionDiscard.push(actionCard);
+        state.stats.actionsPlayed++;
+        tracker.totalActionsPlayed++;
+        tracker.actionCounts[act] = (tracker.actionCounts[act] || 0) + 1;
+        saveTracker();
+        trackAnalyticsEvent('action_card_played', { card: act, by: actor.isHuman ? 'human' : 'bot' });
+      };
+
+      // ---- 1. FORCE ----
+      if (act === 'FORCE') {
+        const target = await pickOpponentTarget(actorIdx, 'FORCE', 'Tap an opponent\'s card to FORCE an immediate guess!', fromHand, sid);
+        if (!target) return false;
+        commitAction();
+        await showActionBanner(actor.name, actionCard, `${actor.name} played FORCE on ${state.players[target.oppIdx].name}'s ${getSlot(target.oppIdx, target.slotId).card.value}!`, sid);
+        await resolvePrediction(target.oppIdx, target.slotId, { reasonLabel: 'FORCED', sid });
+        return true;
+      }
+
+      // ---- 2. DOUBLE DOWN ----
+      if (act === 'DOUBLE DOWN') {
+        const target = await pickOpponentTarget(actorIdx, 'DOUBLE DOWN', 'Tap an opponent\'s card to hit with DOUBLE DOWN (2 guesses)!', fromHand, sid);
+        if (!target) return false;
+        commitAction();
+        const victim = state.players[target.oppIdx];
+        const vSlot = getSlot(target.oppIdx, target.slotId);
+        await showActionBanner(actor.name, actionCard, `${actor.name} hit ${victim.name}'s ${vSlot.card.value} with DOUBLE DOWN!`, sid);
+
+        const r1 = await resolvePrediction(target.oppIdx, target.slotId, {
+          reasonLabel: 'DOUBLE DOWN (1 of 2)',
+          isDoubleDownFirst: true,
+          sid
+        });
+        if (r1.survived && !checkVictory() && getSlot(target.oppIdx, target.slotId)) {
+          addLog(`DOUBLE DOWN Guess #2 coming up on ${victim.name}'s ${getSlot(target.oppIdx, target.slotId).card.value}!`, 'action');
+          await sleep(650, sid);
+          await resolvePrediction(target.oppIdx, target.slotId, {
+            reasonLabel: 'DOUBLE DOWN (2 of 2)',
+            isDoubleDownFirst: false,
+            sid
+          });
+        }
+        return true;
+      }
+
+      // ---- 3. LOOP ----
+      if (act === 'LOOP') {
+        const target = await pickOpponentTarget(actorIdx, 'LOOP', 'Tap an opponent\'s card to LOCK with LOOP until they fail!', fromHand, sid, (s) => !s.looped);
+        if (!target) return false;
+        commitAction();
+        const victim = state.players[target.oppIdx];
+        const vSlot = getSlot(target.oppIdx, target.slotId);
+        vSlot.looped = true;
+        await showActionBanner(actor.name, actionCard, `${actor.name} placed LOOP on ${victim.name}'s ${vSlot.card.value}! Locked until it misses.`, sid);
+        return true;
+      }
+
+      // ---- 4. SWAP ----
+      if (act === 'SWAP') {
+        let ownSlotId, oppIdx, oppSlotId;
+
+        if (actor.isHuman) {
+          // Step 1: pick own non-looped card
+          state.humanMode = 'SWAP_OWN';
+          state.targetContext = {
+            action: 'SWAP',
+            canCancel: fromHand,
+            label: 'SWAP (Step 1/2): Tap one of YOUR cards to give away (LOOP cards locked).'
+          };
+          renderAll();
+          const ownRes = await waitForHumanInput(sid);
+          if (ownRes.type === 'CANCEL') {
+            state.humanMode = 'IDLE';
+            state.targetContext = null;
+            return false;
+          }
+          ownSlotId = ownRes.slotId;
+
+          // Step 2: pick opponent's non-looped card
+          state.humanMode = 'SWAP_OPP';
+          state.targetContext = {
+            action: 'SWAP',
+            ownSlotId,
+            canCancel: fromHand,
+            label: `SWAP (Step 2/2): Tap an OPPONENT'S card to swap with your ${getSlot(0, ownSlotId).card.value}!`
+          };
+          renderAll();
+          const oppRes = await waitForHumanInput(sid);
+          state.humanMode = 'IDLE';
+          state.targetContext = null;
+          if (oppRes.type === 'CANCEL') return false;
+          oppIdx = oppRes.oppIdx;
+          oppSlotId = oppRes.slotId;
+        } else {
+          const pair = botChooseSwapPair(actorIdx);
+          if (!pair) return false;
+          ownSlotId = pair.ownSlotId;
+          oppIdx = pair.oppIdx;
+          oppSlotId = pair.oppSlotId;
+        }
+
+        commitAction();
+        const mySlot = getSlot(actorIdx, ownSlotId);
+        const oppSlot = getSlot(oppIdx, oppSlotId);
+        const myVal = mySlot.card.value;
+        const oppVal = oppSlot.card.value;
+        const temp = mySlot.card;
+        mySlot.card = oppSlot.card;
+        oppSlot.card = temp;
+
+        await showActionBanner(actor.name, actionCard, `${actor.name} SWAPPED their ${myVal} for ${state.players[oppIdx].name}'s ${oppVal}!`, sid);
+        return true;
+      }
+
+      // ---- 5. REORDER ----
+      if (act === 'REORDER') {
+        await ensureDrawPileHas(3, sid);
+        const count = Math.min(3, state.drawPile.length);
+        if (count === 0) return false;
+
+        commitAction();
+        const topCards = state.drawPile.splice(0, count);
+
+        if (actor.isHuman) {
+          const ordered = await openReorderModal(topCards, sid);
+          state.drawPile.unshift(...ordered);
+          addLog(`You used REORDER to stack the top ${count} cards of the Draw Pile!`, 'action');
+        } else {
+          // Smart AI reorder: prioritize an Action card or a card that wins its safest card's guess
+          const botSafe = actor.slots.slice().sort((a, b) => Math.abs(b.card.value - 7.5) - Math.abs(a.card.value - 7.5))[0];
+          const scored = topCards.map(c => {
+            let score = 0;
+            if (c.kind === 'action') score = 10;
+            else if (botSafe) {
+              const g = botChoosePrediction(botSafe.card.value);
+              const wins = (g === 'HIGHER' && c.value > botSafe.card.value) || (g === 'LOWER' && c.value < botSafe.card.value);
+              score = wins ? 8 + Math.abs(c.value - 7.5) * 0.2 : 1;
+            }
+            return { c, score };
+          });
+          scored.sort((a, b) => b.score - a.score);
+          state.drawPile.unshift(...scored.map(s => s.c));
+          await showActionBanner(actor.name, actionCard, `${actor.name} played REORDER and stacked the top ${count} cards!`, sid);
+        }
+        renderAll();
+        return true;
+      }
+
+      // ---- 6. TRAP ----
+      if (act === 'TRAP') {
+        await ensureDrawPileHas(3, sid);
+        const count = Math.min(3, state.drawPile.length);
+        if (count === 0) return false;
+
+        const peeked = state.drawPile.splice(0, count);
+
+        if (actor.isHuman) {
+          const trapChoice = await openTrapModal(peeked, fromHand, sid);
+          if (!trapChoice) {
+            // Cancelled — put cards back on top in exact original order
+            state.drawPile.unshift(...peeked);
+            return false;
+          }
+
+          // Now pick target opponent card
+          state.humanMode = 'TRAP_TARGET';
+          state.targetContext = {
+            action: 'TRAP',
+            canCancel: fromHand,
+            label: `TRAP (Step 2/2): Tap an opponent's card to hide ${trapChoice.trapCard.label} face-down on!`
+          };
+          renderAll();
+          const tgt = await waitForHumanInput(sid);
+          state.humanMode = 'IDLE';
+          state.targetContext = null;
+
+          if (tgt.type === 'CANCEL') {
+            state.drawPile.unshift(...peeked);
+            return false;
+          }
+
+          commitAction();
+          state.drawPile.unshift(...trapChoice.remaining);
+          const victimSlot = getSlot(tgt.oppIdx, tgt.slotId);
+          victimSlot.trap = { card: trapChoice.trapCard, placedBy: actorIdx };
+          await showActionBanner(actor.name, actionCard, `You hid a face-down TRAP on ${state.players[tgt.oppIdx].name}'s ${victimSlot.card.value}!`, sid);
+          return true;
+        } else {
+          // Smart AI TRAP: find the deadliest (card, opponentSlot) combo that beats the opponent's expected guess!
+          let bestCombo = null;
+          for (let ci = 0; ci < peeked.length; ci++) {
+            const c = peeked[ci];
+            for (const opp of getOpponentsWithCards(actorIdx)) {
+              for (const s of opp.slots) {
+                if (s.trap) continue;
+                let score = 0;
+                if (c.kind === 'number') {
+                  const likelyGuess = s.card.value <= 7 ? 'HIGHER' : 'LOWER';
+                  const defeatsLikely =
+                    (likelyGuess === 'HIGHER' && c.value <= s.card.value) ||
+                    (likelyGuess === 'LOWER' && c.value >= s.card.value);
+                  score = defeatsLikely ? 15 + (c.value === s.card.value ? 3 : 0) + (opp.slots.length === 1 ? 4 : 0) : 2;
+                } else {
+                  score = 1; // Don't gift opponents action cards as traps if avoidable
+                }
+                if (!bestCombo || score > bestCombo.score) {
+                  bestCombo = { ci, oppIdx: opp.id, slotId: s.id, score };
+                }
+              }
+            }
+          }
+
+          if (!bestCombo) {
+            state.drawPile.unshift(...peeked);
+            return false;
+          }
+
+          commitAction();
+          const trapCard = peeked.splice(bestCombo.ci, 1)[0];
+          state.drawPile.unshift(...peeked);
+          const victimSlot = getSlot(bestCombo.oppIdx, bestCombo.slotId);
+          victimSlot.trap = { card: trapCard, placedBy: actorIdx };
+          await showActionBanner(actor.name, actionCard, `${actor.name} placed a face-down TRAP on ${state.players[bestCombo.oppIdx].name}'s ${victimSlot.card.value}!`, sid);
+          return true;
+        }
+      }
+
+      // ---- 7. SPLIT ----
+      if (act === 'SPLIT') {
+        const target = await pickOpponentTarget(actorIdx, 'SPLIT', 'Tap an opponent\'s card to hit with SPLIT (Inside or Outside)!', fromHand, sid, () => true, true);
+        if (!target) return false;
+        commitAction();
+
+        const victim = state.players[target.oppIdx];
+        const vSlot = getSlot(target.oppIdx, target.slotId);
+        await showActionBanner(actor.name, actionCard, `${actor.name} hit ${victim.name}'s ${vSlot.card.value} with SPLIT!`, sid);
+
+        await resolveSplit(target.oppIdx, target.slotId, sid);
+        return true;
+      }
+
+      return false;
+    }
+
+    async function runForceEffect(actorIdx, label, sid) {
+      const target = await pickOpponentTarget(actorIdx, 'FORCE', `${label}: Tap an opponent's card to force an immediate guess!`, false, sid);
+      if (!target) return;
+      await resolvePrediction(target.oppIdx, target.slotId, { reasonLabel: label, sid });
+    }
+
+    async function pickOpponentTarget(actorIdx, actionName, promptText, canCancel, sid, filterFn = () => true, isSplit = false) {
+      const actor = state.players[actorIdx];
+      if (!actor.isHuman) {
+        return isSplit ? botChooseSplitTarget(actorIdx) : botChooseHardestOpponentSlot(actorIdx, filterFn);
+      }
+
+      state.humanMode = 'TARGET_OPP';
+      state.targetContext = { action: actionName, canCancel, label: promptText };
+      renderAll();
+
+      const res = await waitForHumanInput(sid);
+      state.humanMode = 'IDLE';
+      state.targetContext = null;
+      renderAll();
+
+      if (res.type === 'CANCEL') return null;
+      return { oppIdx: res.oppIdx, slotId: res.slotId };
+    }
+
+    async function showActionBanner(actorName, actionCard, message, sid) {
+      addLog(message, 'action');
+      setRevealStage(`
+        <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-gold font-bold">⚡ ACTION PLAYED</div>
+        <div class="flex items-center justify-center gap-3 my-1">
+          <div class="w-16 sm:w-22 card-ratio rounded-xl bg-retro-cream border-2 border-retro-gold p-0.5 shadow-xl overflow-hidden animate-card-flip">
+            <img src="${actionCard.img}" alt="${actionCard.action}" class="w-full h-full object-cover rounded-lg">
+          </div>
+          <div class="text-left max-w-[175px]">
+            <div class="font-display text-xs sm:text-sm text-retro-gold">${actionCard.action}</div>
+            <p class="text-[10px] sm:text-xs text-retro-cream/90 leading-snug mt-0.5">${message}</p>
+          </div>
+        </div>
+      `);
+      renderAll();
+      await sleep(950, sid);
+    }
+
+    // --------------------------------------------------------
+    // 14. SPLIT RESOLUTION (INSIDE / OUTSIDE NEXT 2 NUMBER CARDS)
+    // --------------------------------------------------------
+    async function resolveSplit(victimIdx, slotId, sid) {
+      const victim = state.players[victimIdx];
+      const slot = getSlot(victimIdx, slotId);
+      if (!slot || victim.eliminated) return;
+
+      state.highlightSlotKey = `${victimIdx}:${slot.id}`;
+      let splitGuess;
+
+      if (victim.isHuman) {
+        state.selectedHumanSlotId = slot.id;
+        state.humanMode = 'DEFEND_SPLIT';
+        state.targetContext = {
+          label: `SPLIT on your ${slot.card.value}! Is ${slot.card.value} strictly INSIDE or OUTSIDE the next 2 Number cards? (Ties lose!)`,
+          canCancel: false
+        };
+        renderAll();
+        const res = await waitForHumanInput(sid);
+        splitGuess = res.guess;
+        state.humanMode = 'IDLE';
+        state.targetContext = null;
+        renderAll();
+      } else {
+        const v = slot.card.value;
+        splitGuess = (v >= 5 && v <= 10) ? 'INSIDE' : 'OUTSIDE';
+        addLog(`${victim.name} calls ${splitGuess} on ${v} for SPLIT...`, 'info');
+        renderAll();
+        await sleep(750, sid);
+      }
+
+      // Pull next 2 NUMBER cards from Draw Pile (set aside any Action cards and shuffle back into draw pile)
+      const drawnNums = [];
+      const skippedActions = [];
+      let safety = 0;
+
+      while (drawnNums.length < 2 && safety < 80) {
+        safety++;
+        const card = await drawTopCard(sid);
+        if (!card) break;
+        if (card.kind === 'number') drawnNums.push(card);
+        else skippedActions.push(card);
+      }
+
+      if (skippedActions.length > 0) {
+        state.drawPile = shuffle([...state.drawPile, ...skippedActions]);
+      }
+
+      if (drawnNums.length < 2) {
+        addLog('Not enough Number cards for SPLIT — card stays safe!', 'info');
+        state.numberDiscard.push(...drawnNums);
+        state.highlightSlotKey = null;
+        renderAll();
+        return;
+      }
+
+      const [c1, c2] = drawnNums;
+      const lo = Math.min(c1.value, c2.value);
+      const hi = Math.max(c1.value, c2.value);
+      const v = slot.card.value;
+
+      const isInside = v > lo && v < hi;
+      const isOutside = v < lo || v > hi;
+      const won = (splitGuess === 'INSIDE' && isInside) || (splitGuess === 'OUTSIDE' && isOutside);
+
+      state.numberDiscard.push(c1, c2);
+
+      if (won) {
+        if (victim.isHuman) {
+          state.stats.humanCorrect++;
+          tracker.humanCorrect++;
+          tracker.splitsWon++;
+          saveTracker();
+        }
+        addLog(`${victim.name} called ${splitGuess} on ${v} vs [${lo} & ${hi}] → SAFE!`, 'good');
+        setRevealStage(`
+          <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-mint font-bold">✓ SPLIT SURVIVED (${splitGuess})</div>
+          <div class="flex items-center justify-center gap-2 my-1">
+            <div class="w-14 sm:w-20 card-ratio rounded-lg bg-retro-cream border-2 border-retro-mint p-0.5 overflow-hidden animate-card-flip">
+              <img src="${c1.img}" alt="${c1.value}" class="w-full h-full object-cover rounded">
+            </div>
+            <span class="font-display text-retro-gold text-xs">&</span>
+            <div class="w-14 sm:w-20 card-ratio rounded-lg bg-retro-cream border-2 border-retro-mint p-0.5 overflow-hidden animate-card-flip">
+              <img src="${c2.img}" alt="${c2.value}" class="w-full h-full object-cover rounded">
+            </div>
+          </div>
+          <div class="text-[11px] font-headline font-bold text-retro-mint">${v} is ${splitGuess} ${lo}–${hi}!</div>
+        `);
+      } else {
+        if (victim.isHuman) {
+          state.stats.humanWrong++;
+          tracker.humanWrong++;
+          tracker.splitsLost++;
+          saveTracker();
+        }
+        state.numberDiscard.push(slot.card);
+        if (slot.trap) {
+          if (slot.trap.card.kind === 'number') state.numberDiscard.push(slot.trap.card);
+          else state.actionDiscard.push(slot.trap.card);
+          slot.trap = null;
+        }
+        victim.slots = victim.slots.filter(s => s.id !== slot.id);
+        addLog(`${victim.name} called ${splitGuess} on ${v} vs [${lo} & ${hi}] → LOST THE ${v}!`, 'bad');
+
+        if (victim.slots.length === 0) {
+          victim.eliminated = true;
+          if (victim.heldAction) {
+            state.actionDiscard.push(victim.heldAction);
+            victim.heldAction = null;
+          }
+          addLog(`💀 ${victim.name} lost their last card and is ELIMINATED!`, 'elim');
+        }
+
+        setRevealStage(`
+          <div class="text-[10px] sm:text-xs font-headline uppercase tracking-widest text-retro-orange font-bold">✗ SPLIT FAILED — LOST ${v}!</div>
+          <div class="flex items-center justify-center gap-2 my-1">
+            <div class="w-14 sm:w-20 card-ratio rounded-lg bg-retro-cream border-2 border-retro-orange p-0.5 overflow-hidden animate-card-flip animate-shake">
+              <img src="${c1.img}" alt="${c1.value}" class="w-full h-full object-cover rounded">
+            </div>
+            <span class="font-display text-retro-gold text-xs">&</span>
+            <div class="w-14 sm:w-20 card-ratio rounded-lg bg-retro-cream border-2 border-retro-orange p-0.5 overflow-hidden animate-card-flip animate-shake">
+              <img src="${c2.img}" alt="${c2.value}" class="w-full h-full object-cover rounded">
+            </div>
+          </div>
+          <div class="text-[11px] font-headline font-bold text-retro-orange">${v} failed ${splitGuess} vs ${lo} & ${hi}</div>
+        `);
+      }
+
+      renderAll();
+      await sleep(1250, sid);
+
+      if (victim.isHuman && victim.eliminated && getAlivePlayers().length > 1 && !state.humanSpectating) {
+        await showHumanEliminatedPrompt(sid);
+      }
+
+      state.highlightSlotKey = null;
+      renderAll();
+    }
+
+    // --------------------------------------------------------
+    // 15. REORDER & TRAP MODALS (HUMAN INTERACTION)
+    // --------------------------------------------------------
+    function openReorderModal(cards, sid) {
+      return new Promise((resolve, reject) => {
+        if (sid !== gameSessionId) return reject(new GameResetError());
+        state.reorderCards = cards.slice();
+        renderReorderModal();
+        const modal = document.getElementById('modal-reorder');
+        state.pendingModalResolve = () => {
+          modal.classList.add('hidden');
+          state.pendingModalResolve = null;
+          if (sid !== gameSessionId) reject(new GameResetError());
+          else resolve(state.reorderCards.slice());
+        };
+        modal.classList.remove('hidden');
+      });
+    }
+
+    function renderReorderModal() {
+      const container = document.getElementById('reorder-cards-list');
+      const labels = ['#1 NEXT FLIP', '#2 SECOND', '#3 THIRD'];
+      container.innerHTML = state.reorderCards.map((card, i) => `
+        <div class="flex flex-col items-center bg-black/45 border ${i === 0 ? 'border-retro-gold' : 'border-white/10'} rounded-2xl p-2 sm:p-3">
+          <span class="text-[9px] sm:text-[10px] font-display ${i === 0 ? 'text-retro-gold' : 'text-white/55'} mb-1.5">${labels[i] || `#${i + 1}`}</span>
+          <div class="w-full max-w-[120px] card-ratio rounded-xl bg-retro-cream border-2 border-black p-0.5 overflow-hidden shadow-lg">
+            <img src="${card.img}" alt="${card.label}" class="w-full h-full object-cover rounded-lg">
+          </div>
+          <div class="flex items-center gap-1.5 mt-2.5 w-full justify-center">
+            <button onclick="moveReorderCard(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="bg-white/10 hover:bg-white/25 disabled:opacity-25 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">◀</button>
+            <button onclick="moveReorderCard(${i}, 1)" ${i === state.reorderCards.length - 1 ? 'disabled' : ''} class="bg-white/10 hover:bg-white/25 disabled:opacity-25 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">▶</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moveReorderCard(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.reorderCards.length) return;
+      const arr = state.reorderCards;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderReorderModal();
+    }
+
+    function confirmReorderModal() {
+      if (state.pendingModalResolve) state.pendingModalResolve();
+    }
+
+    function openTrapModal(cards, canCancel, sid) {
+      return new Promise((resolve, reject) => {
+        if (sid !== gameSessionId) return reject(new GameResetError());
+        state.trapPeekCards = cards.slice();
+        const container = document.getElementById('trap-cards-list');
+        container.innerHTML = cards.map((card, i) => `
+          <button onclick="pickTrapCard(${i})" class="group flex flex-col items-center bg-black/45 hover:bg-retro-orange/15 border-2 border-white/15 hover:border-retro-orange rounded-2xl p-2 sm:p-3 transition cursor-pointer">
+            <div class="w-full max-w-[120px] card-ratio rounded-xl bg-retro-cream border-2 border-black p-0.5 overflow-hidden shadow-lg group-hover:scale-105 transition">
+              <img src="${card.img}" alt="${card.label}" class="w-full h-full object-cover rounded-lg">
+            </div>
+            <span class="mt-2 bg-retro-orange/20 group-hover:bg-retro-orange text-retro-orange group-hover:text-white text-[10px] font-display px-2.5 py-1 rounded-lg transition">SET TRAP</span>
+          </button>
+        `).join('');
+
+        const cancelWrap = document.getElementById('trap-cancel-wrap');
+        if (canCancel) cancelWrap.classList.remove('hidden');
+        else cancelWrap.classList.add('hidden');
+
+        const modal = document.getElementById('modal-trap');
+        state.pendingModalResolve = (idx) => {
+          modal.classList.add('hidden');
+          state.pendingModalResolve = null;
+          if (sid !== gameSessionId) reject(new GameResetError());
+          else if (idx === null) resolve(null);
+          else {
+            const copy = state.trapPeekCards.slice();
+            const trapCard = copy.splice(idx, 1)[0];
+            resolve({ trapCard, remaining: copy });
+          }
+        };
+        modal.classList.remove('hidden');
+      });
+    }
+
+    function pickTrapCard(idx) {
+      if (state.pendingModalResolve) state.pendingModalResolve(idx);
+    }
+
+    function cancelTrapModal() {
+      if (state.pendingModalResolve) state.pendingModalResolve(null);
+    }
+
+    // --------------------------------------------------------
+    // 16. END GAME & ELIMINATION MODALS
+    // --------------------------------------------------------
+    function showHumanEliminatedPrompt(sid) {
+      return new Promise((resolve, reject) => {
+        if (sid !== gameSessionId) return reject(new GameResetError());
+        const modal = document.getElementById('modal-gameover');
+        document.getElementById('gameover-badge').textContent = '💀 ELIMINATED';
+        document.getElementById('gameover-badge').className = 'inline-flex items-center gap-2 bg-retro-orange/20 text-retro-orange px-3.5 py-1 rounded-full text-xs font-display uppercase border border-retro-orange/40';
+        document.getElementById('gameover-title').textContent = 'YOU WERE WIPED OUT!';
+        document.getElementById('gameover-subtitle').textContent = `You lost your last base card on Turn ${state.turnCount}. Watch the remaining bots battle it out or jump right back in!`;
+        document.getElementById('stat-turns').textContent = state.turnCount;
+        document.getElementById('stat-correct').textContent = state.stats.humanCorrect;
+        document.getElementById('stat-actions').textContent = state.stats.actionsPlayed;
+
+        const watchBtn = document.getElementById('btn-watch-bots');
+        watchBtn.classList.remove('hidden');
+
+        state.pendingModalResolve = () => {
+          modal.classList.add('hidden');
+          watchBtn.classList.add('hidden');
+          state.pendingModalResolve = null;
+          if (sid !== gameSessionId) reject(new GameResetError());
+          else resolve();
+        };
+        modal.classList.remove('hidden');
+      });
+    }
+
+    function watchBotsFinish() {
+      state.humanSpectating = true;
+      if (state.pendingModalResolve) state.pendingModalResolve();
+    }
+
+    function showEndGameModal(winner) {
+      const modal = document.getElementById('modal-gameover');
+      const watchBtn = document.getElementById('btn-watch-bots');
+      watchBtn.classList.add('hidden');
+
+      const humanWon = winner && winner.isHuman;
+
+      if (!state.recordedCompletion) {
+        state.recordedCompletion = true;
+        tracker.gamesCompleted++;
+        if (winner && tracker.wins[winner.name] !== undefined) {
+          tracker.wins[winner.name]++;
+        }
+        if (state.turnCount > tracker.longestGameTurns) {
+          tracker.longestGameTurns = state.turnCount;
+        }
+        if (humanWon) {
+          tracker.currentStreak++;
+          if (tracker.currentStreak > tracker.bestStreak) tracker.bestStreak = tracker.currentStreak;
+          if (!tracker.fastestWinTurns || state.turnCount < tracker.fastestWinTurns) {
+            tracker.fastestWinTurns = state.turnCount;
+          }
+        } else {
+          tracker.currentStreak = 0;
+        }
+        saveTracker();
+        trackAnalyticsEvent('demo_completed', {
+          winner: winner ? winner.name : 'none',
+          turns: state.turnCount,
+          actions_played: state.stats.actionsPlayed
+        });
+      }
+
+      const badge = document.getElementById('gameover-badge');
+      const title = document.getElementById('gameover-title');
+      const sub = document.getElementById('gameover-subtitle');
+
+      if (humanWon) {
+        badge.textContent = '★ CHAMPION';
+        badge.className = 'inline-flex items-center gap-2 bg-retro-gold/20 text-retro-gold px-3.5 py-1 rounded-full text-xs font-display uppercase border border-retro-gold/40';
+        title.textContent = 'LAST CARD STANDING!';
+        sub.textContent = `You outlasted all three bots with ${winner.slots.length} card${winner.slots.length > 1 ? 's' : ''} remaining!`;
+        addLog('🏆 YOU WIN! You are the Last Card Standing!', 'good');
+      } else {
+        badge.textContent = 'GAME OVER';
+        badge.className = 'inline-flex items-center gap-2 bg-retro-orange/20 text-retro-orange px-3.5 py-1 rounded-full text-xs font-display uppercase border border-retro-orange/40';
+        title.textContent = `${winner ? winner.name.toUpperCase() : 'BOT'} WINS!`;
+        sub.textContent = `${winner ? winner.name : 'A bot'} survived as the Last Card Standing after ${state.turnCount} turns. Ready for a rematch?`;
+        addLog(`🏆 ${winner ? winner.name : 'Bot'} wins the game!`, 'action');
+      }
+
+      document.getElementById('stat-turns').textContent = state.turnCount;
+      document.getElementById('stat-correct').textContent = state.stats.humanCorrect;
+      document.getElementById('stat-actions').textContent = state.stats.actionsPlayed;
+
+      modal.classList.remove('hidden');
+    }
+
+    function hideAllModals() {
+      ['modal-action-drawn', 'modal-reorder', 'modal-trap', 'modal-gameover'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    // --------------------------------------------------------
+    // 17. RENDER ENGINE
+    // --------------------------------------------------------
+    function renderAll() {
+      renderOpponents();
+      renderCenterPiles();
+      renderHumanDock();
+    }
+
+    function renderOpponents() {
+      const grid = document.getElementById('opponents-grid');
+      const bots = state.players.slice(1);
+      const isTargetingOpp = ['TARGET_OPP', 'SWAP_OPP', 'TRAP_TARGET'].includes(state.humanMode);
+      const ctx = state.targetContext || {};
+
+      grid.innerHTML = bots.map(bot => {
+        const isTurn = !state.gameOver && state.activePlayerIdx === bot.id && !bot.eliminated;
+        const panelBorder = bot.eliminated
+          ? 'border-white/5 opacity-45'
+          : isTurn
+            ? 'border-retro-gold bg-[#26221E]'
+            : 'border-white/10 bg-retro-charcoal/90';
+
+        const statusBadge = bot.eliminated
+          ? `<span class="text-[8px] sm:text-[10px] font-display px-1.5 py-0.5 rounded bg-red-900/50 text-red-300">OUT</span>`
+          : isTurn
+            ? `<span class="text-[8px] sm:text-[10px] font-display px-1.5 py-0.5 rounded bg-retro-gold text-black animate-pulse">TURN</span>`
+            : `<span class="text-[8px] sm:text-[10px] font-headline text-white/45 font-bold">${bot.slots.length} left</span>`;
+
+        const heldPip = (!bot.eliminated && bot.heldAction)
+          ? `<span class="inline-flex items-center gap-1 bg-retro-orange/20 text-retro-orange border border-retro-orange/40 text-[8px] sm:text-[9px] font-display px-1.5 py-0.5 rounded" title="Holding 1 Action Card">⚡1</span>`
+          : '';
+
+        const cardsHtml = bot.eliminated
+          ? `<div class="w-full py-5 sm:py-7 text-center text-[10px] sm:text-xs font-display text-white/30">ELIMINATED</div>`
+          : bot.slots.map(slot => {
+              const key = `${bot.id}:${slot.id}`;
+              const isHighlighted = state.highlightSlotKey === key;
+
+              let isSelectable = false;
+              if (isTargetingOpp) {
+                if (ctx.action === 'LOOP') isSelectable = !slot.looped;
+                else if (ctx.action === 'SWAP') isSelectable = !slot.looped;
+                else if (ctx.action === 'TRAP') isSelectable = !slot.trap;
+                else isSelectable = true;
+              }
+
+              const cardClasses = [
+                'relative w-full max-w-[66px] sm:max-w-[78px] card-ratio rounded-md sm:rounded-lg bg-retro-cream border-2 overflow-hidden transition-all duration-200',
+                isSelectable ? 'border-retro-gold cursor-pointer target-pulse hover:scale-105 z-10' : isHighlighted ? 'border-retro-orange scale-105 shadow-lg z-10' : 'border-black',
+                isTargetingOpp && !isSelectable ? 'opacity-35' : ''
+              ].join(' ');
+
+              const badges = `
+                ${slot.looped ? `<div class="absolute top-0.5 inset-x-0.5 bg-retro-teal text-white font-display text-[7px] sm:text-[8px] text-center rounded py-0.5 shadow">LOOP</div>` : ''}
+                ${slot.trap ? `<div class="absolute bottom-0.5 inset-x-0.5 bg-retro-burgundy border border-retro-gold text-retro-gold font-display text-[7px] sm:text-[8px] text-center rounded py-0.5 shadow flex items-center justify-center gap-0.5"><img src="back of cards.png" alt="Trap" class="w-2.5 h-3.5 rounded-[2px] object-cover border border-black/50"><span>TRAP</span></div>` : ''}
+              `;
+
+              return `
+                <button
+                  type="button"
+                  ${isSelectable ? `onclick="selectOpponentCard(${bot.id}, '${slot.id}')"` : 'disabled'}
+                  class="${cardClasses}"
+                  title="${bot.name}'s ${slot.card.value}${slot.looped ? ' (LOOPED)' : ''}${slot.trap ? ' (TRAPPED)' : ''}"
+                >
+                  <img src="${slot.card.img}" alt="${slot.card.value}" class="w-full h-full object-cover">
+                  ${badges}
+                </button>
+              `;
+            }).join('');
+
+        return `
+          <div class="rounded-xl sm:rounded-2xl border-2 p-2 sm:p-3.5 transition-all retro-shadow-sm ${panelBorder}">
+            <div class="flex items-center justify-between gap-1 mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-display text-[11px] sm:text-sm text-white truncate">${bot.name}</span>
+                ${heldPip}
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 justify-items-center items-center">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCenterPiles() {
+      document.getElementById('draw-pile-count').textContent = state.drawPile.length;
+      document.getElementById('num-discard-count').textContent = `(${state.numberDiscard.length})`;
+      document.getElementById('act-discard-count').textContent = `(${state.actionDiscard.length})`;
+
+      const numSlot = document.getElementById('number-discard-slot');
+      if (state.numberDiscard.length > 0) {
+        const top = state.numberDiscard[state.numberDiscard.length - 1];
+        numSlot.className = 'relative w-12 sm:w-20 card-ratio rounded-lg bg-retro-cream border-2 border-black overflow-hidden shadow-md';
+        numSlot.innerHTML = `<img src="${top.img}" alt="${top.label}" class="w-full h-full object-cover">`;
+      } else {
+        numSlot.className = 'relative w-12 sm:w-20 card-ratio rounded-lg bg-black/50 border-2 border-dashed border-white/20 flex items-center justify-center overflow-hidden';
+        numSlot.innerHTML = `<span class="text-[8px] sm:text-[10px] font-headline text-white/30 text-center px-1">EMPTY</span>`;
+      }
+
+      const actSlot = document.getElementById('action-discard-slot');
+      if (state.actionDiscard.length > 0) {
+        const top = state.actionDiscard[state.actionDiscard.length - 1];
+        actSlot.className = 'relative w-12 sm:w-20 card-ratio rounded-lg bg-retro-cream border-2 border-retro-orange overflow-hidden shadow-md';
+        actSlot.innerHTML = `<img src="${top.img}" alt="${top.label}" class="w-full h-full object-cover">`;
+      } else {
+        actSlot.className = 'relative w-12 sm:w-20 card-ratio rounded-lg bg-black/50 border-2 border-dashed border-retro-burgundy/50 flex items-center justify-center overflow-hidden';
+        actSlot.innerHTML = `<span class="text-[8px] sm:text-[10px] font-headline text-white/30 text-center px-1">EMPTY</span>`;
+      }
+    }
+
+    function renderHumanDock() {
+      const human = state.players[0];
+      const panel = document.getElementById('human-panel');
+      const pill = document.getElementById('human-turn-pill');
+      const isHumanTurn = state.humanMode === 'TURN';
+      const isDefending = state.humanMode === 'DEFEND_PREDICT' || state.humanMode === 'DEFEND_SPLIT';
+      const isTargeting = ['TARGET_OPP', 'SWAP_OWN', 'SWAP_OPP', 'TRAP_TARGET'].includes(state.humanMode);
+
+      // Panel border highlight
+      if (human.eliminated) {
+        panel.className = 'bg-retro-charcoal/60 border-2 border-white/10 rounded-2xl sm:rounded-3xl p-3 sm:p-5 retro-shadow opacity-70 transition-colors';
+        pill.textContent = 'ELIMINATED';
+        pill.className = 'text-[10px] sm:text-xs font-display px-2.5 py-0.5 rounded-full bg-red-900/60 text-red-200';
+      } else if (isDefending) {
+        panel.className = 'bg-retro-charcoal/95 border-2 border-retro-orange rounded-2xl sm:rounded-3xl p-3 sm:p-5 retro-shadow transition-colors';
+        pill.textContent = 'DEFENDING!';
+        pill.className = 'text-[10px] sm:text-xs font-display px-2.5 py-0.5 rounded-full bg-retro-orange text-white animate-pulse';
+      } else if (isHumanTurn || isTargeting) {
+        panel.className = 'bg-retro-charcoal/95 border-2 border-retro-gold rounded-2xl sm:rounded-3xl p-3 sm:p-5 retro-shadow transition-colors';
+        pill.textContent = isTargeting ? 'PICK TARGET' : 'YOUR TURN';
+        pill.className = 'text-[10px] sm:text-xs font-display px-2.5 py-0.5 rounded-full bg-retro-gold text-black';
+      } else {
+        panel.className = 'bg-retro-charcoal/95 border-2 border-white/10 rounded-2xl sm:rounded-3xl p-3 sm:p-5 retro-shadow transition-colors';
+        pill.textContent = 'WAITING...';
+        pill.className = 'text-[10px] sm:text-xs font-display px-2.5 py-0.5 rounded-full bg-white/10 text-white/60';
+      }
+
+      // Held Action Card slot
+      const heldWrap = document.getElementById('human-held-action-wrap');
+      if (human.heldAction && !human.eliminated) {
+        const canUse = isHumanTurn && canPlayActionCard(0, human.heldAction.action);
+        heldWrap.innerHTML = `
+          <div class="flex items-center gap-2 bg-black/45 border border-retro-gold/50 rounded-xl px-2.5 py-1.5">
+            <img src="${human.heldAction.img}" alt="${human.heldAction.action}" class="w-6 h-8 rounded object-cover border border-black">
+            <div class="text-left leading-tight">
+              <span class="block text-[9px] font-headline uppercase text-white/50">Held Action</span>
+              <span class="font-display text-[11px] text-retro-gold">${human.heldAction.action}</span>
+            </div>
+            <button
+              onclick="triggerPlayHeldAction()"
+              ${canUse ? '' : 'disabled'}
+              title="Play this Action Card as your turn (no deck draw)"
+              class="ml-1 bg-retro-orange hover:bg-orange-500 disabled:opacity-35 disabled:cursor-not-allowed text-white font-display text-[10px] px-2.5 py-1.5 rounded-lg transition"
+            >
+              PLAY (TURN)
+            </button>
+          </div>
+        `;
+      } else {
+        heldWrap.innerHTML = `
+          <div class="text-[10px] font-headline text-white/40 bg-black/35 border border-white/10 rounded-lg px-2.5 py-1.5">
+            Held Action: <span class="text-white/65">Empty (Max 1)</span>
+          </div>
+        `;
+      }
+
+      // Context Prompt Bar
+      const promptBar = document.getElementById('human-prompt-bar');
+      const promptText = document.getElementById('human-prompt-text');
+      const promptCancel = document.getElementById('human-prompt-cancel');
+      if (state.targetContext && state.targetContext.label) {
+        promptBar.classList.remove('hidden');
+        promptText.textContent = state.targetContext.label;
+        if (state.targetContext.canCancel) promptCancel.classList.remove('hidden');
+        else promptCancel.classList.add('hidden');
+      } else {
+        promptBar.classList.add('hidden');
+      }
+
+      // Human Face-Up Cards Row
+      const row = document.getElementById('human-cards-row');
+      if (human.eliminated) {
+        row.innerHTML = `
+          <div class="w-full text-center py-6 text-xs sm:text-sm font-headline text-white/50">
+            You were eliminated — watching the bots finish the showdown.
+          </div>
+        `;
+      } else {
+        const mandatory = isHumanTurn ? getMandatorySlot(human) : null;
+        row.innerHTML = human.slots.map(slot => {
+          const isSelected = slot.id === state.selectedHumanSlotId && (isHumanTurn || isDefending);
+          const isSwapOwnPick = state.humanMode === 'SWAP_OWN' && !slot.looped;
+          const isLockedOut = (mandatory && mandatory.slot.id !== slot.id) || (state.humanMode === 'SWAP_OWN' && slot.looped);
+          const canClick = (isHumanTurn && !isLockedOut) || isSwapOwnPick;
+
+          const classes = [
+            'relative w-[22%] max-w-[104px] sm:max-w-[112px] card-ratio rounded-xl bg-retro-cream border-[3px] overflow-hidden transition-all duration-200',
+            isSwapOwnPick
+              ? 'border-retro-gold target-pulse cursor-pointer hover:-translate-y-1.5'
+              : isSelected
+                ? 'border-retro-gold -translate-y-2 shadow-[0_10px_24px_rgba(245,158,11,0.35)] z-10'
+                : canClick
+                  ? 'border-black hover:border-white/70 hover:-translate-y-1 cursor-pointer'
+                  : 'border-black',
+            isLockedOut ? 'opacity-40 cursor-not-allowed' : ''
+          ].join(' ');
+
+          const badges = `
+            ${slot.looped ? `<div class="absolute top-1 inset-x-1 bg-retro-teal text-white font-display text-[8px] sm:text-[9px] text-center rounded py-0.5 shadow">LOOP</div>` : ''}
+            ${slot.trap ? `<div class="absolute bottom-1 inset-x-1 bg-retro-burgundy border border-retro-gold text-retro-gold font-display text-[8px] sm:text-[9px] text-center rounded py-0.5 shadow flex items-center justify-center gap-1"><img src="back of cards.png" alt="Trap" class="w-3 h-4 rounded-[2px] object-cover border border-black/50"><span>TRAP</span></div>` : ''}
+            ${isSelected && !slot.trap ? `<div class="absolute bottom-1 inset-x-1 bg-black/80 text-retro-gold font-display text-[8px] text-center rounded py-0.5">SELECTED</div>` : ''}
+          `;
+
+          return `
+            <button
+              type="button"
+              ${canClick ? `onclick="selectHumanCard('${slot.id}')"` : 'disabled'}
+              class="${classes}"
+            >
+              <img src="${slot.card.img}" alt="Card ${slot.card.value}" class="w-full h-full object-cover">
+              ${badges}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Controls visibility & enable state
+      const stdCtrl = document.getElementById('controls-standard');
+      const splitCtrl = document.getElementById('controls-split');
+      const hint = document.getElementById('controls-hint');
+
+      if (state.humanMode === 'DEFEND_SPLIT') {
+        stdCtrl.classList.add('hidden');
+        splitCtrl.classList.remove('hidden');
+        hint.textContent = 'Strict split: if either drawn card equals your card, you lose!';
+      } else {
+        splitCtrl.classList.add('hidden');
+        stdCtrl.classList.remove('hidden');
+        const canPredict = (state.humanMode === 'TURN' || state.humanMode === 'DEFEND_PREDICT') && !human.eliminated && !!state.selectedHumanSlotId;
+        ['btn-higher', 'btn-match', 'btn-lower'].forEach(id => {
+          document.getElementById(id).disabled = !canPredict;
+        });
+
+        if (canPredict) {
+          const sel = getSlot(0, state.selectedHumanSlotId);
+          hint.textContent = sel
+            ? `Predicting on your ${sel.card.value}. Ties lose unless MATCH is called!`
+            : 'Tap one of your cards above to predict.';
+        } else if (isTargeting) {
+          hint.textContent = 'Select a highlighted card on the table to complete your Action Card.';
+        } else if (human.eliminated) {
+          hint.textContent = 'Click "New" in the top bar anytime to deal a fresh table.';
+        } else {
+          hint.textContent = 'Watching computer opponents take their turns...';
+        }
+      }
+    }
+
+    // --------------------------------------------------------
+    // 18. UI UTILITY CONTROLS
+    // --------------------------------------------------------
+    function toggleSpeed() {
+      speedMultiplier = speedMultiplier === 1 ? 2 : 1;
+      const btn = document.getElementById('btn-speed');
+      btn.textContent = speedMultiplier === 2 ? '⚡ 2x' : '⚡ 1x';
+      btn.className = speedMultiplier === 2
+        ? 'bg-retro-gold text-black border border-retro-gold px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-headline font-bold transition'
+        : 'bg-white/10 hover:bg-white/15 text-retro-cream border border-white/10 px-2.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-headline font-bold transition';
+    }
+
+    function toggleLogDrawer() {
+      document.getElementById('log-drawer').classList.toggle('hidden');
+    }
+
+    function openRulesModal() {
+      document.getElementById('modal-rules').classList.remove('hidden');
+    }
+
+    function closeRulesModal() {
+      document.getElementById('modal-rules').classList.add('hidden');
+    }
+
+    function switchRulesTab(tab) {
+      ['summary', 'howto', 'actions'].forEach(t => {
+        const pane = document.getElementById(`rules-pane-${t}`);
+        const btn = document.getElementById(`rules-tab-${t}`);
+        if (t === tab) {
+          pane.classList.remove('hidden');
+          btn.className = 'px-3.5 py-2 rounded-xl bg-retro-orange text-white transition';
+        } else {
+          pane.classList.add('hidden');
+          btn.className = 'px-3.5 py-2 rounded-xl bg-white/10 text-retro-cream hover:bg-white/20 transition';
+        }
+      });
+    }
+
+    // Boot on load
+    window.addEventListener('DOMContentLoaded', () => {
+      startNewGame();
+    });
+  </script>
+</body>
+</html>

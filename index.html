@@ -91,6 +91,10 @@
           <span>Last Card Standing</span>
           <span class="text-[9px] bg-retro-orange text-white px-1.5 py-0.5 rounded font-display">FLAGSHIP</span>
         </button>
+        <a href="play.html" class="text-retro-gold hover:text-white transition flex items-center gap-1.5">
+          <span>Play Demo</span>
+          <span class="text-[9px] bg-retro-gold text-black px-1.5 py-0.5 rounded font-display">FREE</span>
+        </a>
         <a href="#games-catalog" onclick="if(currentView!=='home') navigateToView('home');" class="text-white/80 hover:text-retro-gold transition">Pipeline</a>
         <a href="#kickstarter" class="text-white/80 hover:text-retro-mint transition flex items-center gap-1.5">
           <span>Kickstarter</span>
@@ -98,9 +102,12 @@
         </a>
       </nav>
 
-      <!-- KICKSTARTER CTA -->
-      <div class="flex items-center gap-4">
-        <a href="#kickstarter" class="bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint px-4 py-2.5 rounded-xl border border-retro-mint/30 transition flex items-center gap-2 text-[11px] font-display tracking-wider">
+      <!-- HEADER CTAs -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="play.html" class="bg-retro-gold hover:bg-amber-400 text-black px-3 sm:px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-[10px] sm:text-[11px] font-display tracking-wider retro-shadow-sm">
+          <span>▶ PLAY DEMO</span>
+        </a>
+        <a href="#kickstarter" class="hidden sm:flex bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint px-4 py-2.5 rounded-xl border border-retro-mint/30 transition items-center gap-2 text-[11px] font-display tracking-wider">
           <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
           <span>KICKSTARTER</span>
         </a>
@@ -135,6 +142,9 @@
           </p>
 
           <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+            <a href="play.html" class="bg-retro-gold hover:bg-amber-400 text-black font-display text-xs tracking-wider px-8 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
+              <span>▶ TRY IT FREE VS. BOTS</span>
+            </a>
             <button onclick="navigateToView('game')" class="bg-retro-orange hover:bg-orange-600 text-white font-display text-xs tracking-wider px-8 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
               <span>EXPLORE FLAGSHIP: LAST CARD STANDING</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
@@ -183,14 +193,17 @@
                   The original 1970s prediction showdown. Each player begins with 4 base cards face-up. Predict HIGHER, LOWER, or MATCH to survive—while slinging 7 brutal action cards like <strong class="text-retro-gold">Double Down</strong>, <strong class="text-retro-teal">Trap</strong>, and <strong class="text-retro-mint">Loop</strong> to eliminate your rivals.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-4 pt-2">
+                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                  <a href="play.html" class="bg-retro-gold hover:bg-amber-400 text-black font-display text-xs tracking-wider px-6 py-3.5 rounded-xl transition retro-shadow-sm flex items-center gap-2">
+                    <span>▶ TRY IT FREE VS. BOTS</span>
+                  </a>
                   <button onclick="navigateToView('game')" class="bg-retro-orange hover:bg-orange-600 text-white font-display text-xs tracking-wider px-6 py-3.5 rounded-xl transition retro-shadow-sm flex items-center gap-2">
-                    <span>ENTER GAME EXPERIENCE & VAULT</span>
+                    <span>CARD VAULT & RULES</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                   </button>
-                  <a href="#kickstarter" class="bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint border border-retro-mint/40 font-headline text-xs font-bold px-6 py-3.5 rounded-xl transition flex items-center gap-2">
+                  <a href="#kickstarter" class="bg-retro-mint/15 hover:bg-retro-mint/25 text-retro-mint border border-retro-mint/40 font-headline text-xs font-bold px-5 py-3.5 rounded-xl transition flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
-                    <span>KICKSTARTER COMING SOON</span>
+                    <span>KICKSTARTER</span>
                   </a>
                 </div>
               </div>
@@ -248,9 +261,12 @@
                   <span>2–6 Players</span> • <span>15–25 Min</span> • <span>Ages 10+</span>
                 </div>
               </div>
-              <div class="mt-6 pt-4 border-t border-white/10">
-                <button onclick="navigateToView('game')" class="w-full bg-retro-orange hover:bg-orange-600 text-white font-headline text-xs font-bold py-3 rounded-xl transition text-center">
-                  VIEW GAME & RULES →
+              <div class="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 gap-2.5">
+                <a href="play.html" class="bg-retro-gold hover:bg-amber-400 text-black font-display text-[11px] py-3 rounded-xl transition text-center">
+                  ▶ PLAY DEMO
+                </a>
+                <button onclick="navigateToView('game')" class="bg-retro-orange hover:bg-orange-600 text-white font-headline text-xs font-bold py-3 rounded-xl transition text-center">
+                  RULES & VAULT →
                 </button>
               </div>
             </div>
@@ -342,8 +358,11 @@
               </div>
 
               <!-- BUTTONS -->
-              <div class="flex flex-wrap items-center gap-4 pt-4">
-                <a href="#kickstarter" class="bg-retro-mint hover:bg-emerald-300 text-black font-display text-xs tracking-wider px-8 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-3.5 pt-4">
+                <a href="play.html" class="bg-retro-gold hover:bg-amber-400 text-black font-display text-xs tracking-wider px-7 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
+                  <span>▶ TRY IT FREE VS. BOTS</span>
+                </a>
+                <a href="#kickstarter" class="bg-retro-mint hover:bg-emerald-300 text-black font-display text-xs tracking-wider px-7 py-4 rounded-xl transition retro-shadow flex items-center gap-2">
                   <span>BACK ON KICKSTARTER</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                 </a>
@@ -659,6 +678,7 @@
         <div class="md:col-span-3 space-y-3 text-xs font-headline">
           <h5 class="font-display text-white text-sm">GAMES & LAUNCH</h5>
           <ul class="space-y-2 text-white/60">
+            <li><a href="play.html" class="text-retro-gold hover:text-white font-bold transition">▶ Play Free Demo vs. Bots</a></li>
             <li><button onclick="navigateToView('game')" class="hover:text-retro-gold transition">Last Card Standing</button></li>
             <li><a href="#games-catalog" onclick="if(currentView!=='home') navigateToView('home');" class="hover:text-retro-gold transition">Tipping Point (In Development)</a></li>
             <li><a href="#kickstarter" class="hover:text-retro-mint transition">Kickstarter Campaign</a></li>
