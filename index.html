@@ -288,9 +288,15 @@
                 </div>
               </div>
               <div class="mt-6 pt-4 border-t border-white/10">
-                <button onclick="showToast('Subscribed to Tipping Point VIP playtest updates!')" class="w-full bg-white/10 hover:bg-white/20 text-white font-headline text-xs font-bold py-3 rounded-xl transition">
+                <button id="tipping-point-toggle-btn" onclick="openTippingPointSignup()" class="w-full bg-white/10 hover:bg-white/20 text-white font-headline text-xs font-bold py-3 rounded-xl transition">
                   GET PLAYTEST UPDATES
                 </button>
+                <form id="tipping-point-form" onsubmit="submitPlaytestSignup(event, 'Tipping Point Playtest')" class="hidden flex gap-2">
+                  <input id="tipping-point-email" type="email" required placeholder="Enter email for playtest updates..." class="bg-black/60 border border-white/20 px-3 py-2.5 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-retro-mint flex-grow min-w-0">
+                  <button type="submit" class="bg-retro-mint hover:bg-emerald-300 text-black font-display text-[11px] px-4 py-2.5 rounded-xl transition shrink-0">
+                    JOIN
+                  </button>
+                </form>
               </div>
             </div>
 
@@ -548,7 +554,7 @@
             <div class="lg:col-span-7 space-y-5">
               <div class="inline-flex items-center gap-2 bg-retro-mint/15 text-retro-mint px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-retro-mint/30">
                 <span class="w-2 h-2 rounded-full bg-retro-mint animate-pulse"></span>
-                <span>Kickstarter Pre-Launch • Live Now</span>
+                <span>Kickstarter Pre-Launch • Target Launch: Jan 19</span>
               </div>
 
               <h2 class="text-3xl sm:text-5xl font-display uppercase text-white tracking-tight leading-tight">
@@ -602,14 +608,49 @@
                   </span>
                 </div>
 
-                <!-- PROGRESS BAR PLACEHOLDER -->
-                <div class="space-y-2">
-                  <div class="flex justify-between text-xs font-headline">
-                    <span class="text-white/70 font-bold">Pre-Launch Followers</span>
-                    <span class="text-retro-gold font-display">BUILDING TRACTION</span>
+                <!-- LIVE LAUNCH COUNTDOWN -->
+                <div class="bg-black/45 border border-white/10 rounded-xl p-3.5 space-y-2">
+                  <div class="flex items-center justify-between text-[10px] font-headline uppercase tracking-wider">
+                    <span class="text-white/55 font-bold">Target Launch</span>
+                    <span id="ks-launch-label" class="text-retro-gold font-bold">Tue, Jan 19, 2027</span>
                   </div>
-                  <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden p-0.5">
-                    <div class="h-full w-2/3 bg-gradient-to-r from-retro-orange via-retro-gold to-retro-mint rounded-full"></div>
+                  <div id="ks-countdown-grid" class="grid grid-cols-4 gap-2 text-center">
+                    <div class="bg-retro-charcoal border border-white/10 rounded-lg py-2">
+                      <span id="ks-cd-days" class="block font-display text-lg text-white leading-none">--</span>
+                      <span class="text-[9px] font-headline uppercase text-white/45">Days</span>
+                    </div>
+                    <div class="bg-retro-charcoal border border-white/10 rounded-lg py-2">
+                      <span id="ks-cd-hours" class="block font-display text-lg text-retro-gold leading-none">--</span>
+                      <span class="text-[9px] font-headline uppercase text-white/45">Hrs</span>
+                    </div>
+                    <div class="bg-retro-charcoal border border-white/10 rounded-lg py-2">
+                      <span id="ks-cd-mins" class="block font-display text-lg text-retro-mint leading-none">--</span>
+                      <span class="text-[9px] font-headline uppercase text-white/45">Min</span>
+                    </div>
+                    <div class="bg-retro-charcoal border border-white/10 rounded-lg py-2">
+                      <span id="ks-cd-secs" class="block font-display text-lg text-retro-orange leading-none">--</span>
+                      <span class="text-[9px] font-headline uppercase text-white/45">Sec</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- REAL FOLLOWER PROGRESS BAR -->
+                <div class="space-y-2">
+                  <div class="flex items-baseline justify-between text-xs font-headline">
+                    <span class="text-white/75 font-bold">Pre-Launch Followers</span>
+                    <span class="font-display text-sm text-retro-gold">
+                      <span id="ks-follower-count">22</span>
+                      <span class="text-white/45 text-xs">/ <span id="ks-follower-goal">100</span></span>
+                    </span>
+                  </div>
+                  <div class="relative w-full h-3.5 bg-white/10 rounded-full overflow-hidden p-0.5">
+                    <div id="ks-progress-fill" class="h-full bg-gradient-to-r from-retro-orange via-retro-gold to-retro-mint rounded-full transition-all duration-500" style="width: 22%;"></div>
+                    <!-- 75-follower launch threshold marker -->
+                    <div id="ks-threshold-marker" title="75-Follower Launch Target" class="absolute top-0 bottom-0 w-0.5 bg-white/70" style="left: 75%;"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] font-headline text-white/55">
+                    <span id="ks-follower-note">53 away from 75-follower launch target</span>
+                    <span id="ks-follower-pct" class="text-retro-mint font-bold">22%</span>
                   </div>
                 </div>
 
@@ -682,7 +723,7 @@
         <div class="md:col-span-4 space-y-3 text-xs font-headline">
           <h5 class="font-display text-white text-sm">VIP PLAYTEST DISPATCH</h5>
           <p class="text-white/60 text-xs">Join our print-and-play tester circle to get early PDF rulebooks and prototypes.</p>
-          <form onsubmit="event.preventDefault(); showToast('Subscribed to Merc VIP dispatch!');" class="flex gap-2 pt-1">
+          <form id="vip-dispatch-form" onsubmit="submitPlaytestSignup(event, 'VIP Playtest Dispatch')" class="flex gap-2 pt-1">
             <input type="email" required placeholder="your.email@tabletop.com" class="bg-black/60 border border-white/15 px-3 py-2 rounded-xl text-xs text-white placeholder-white/30 focus:outline-none focus:border-retro-gold flex-grow">
             <button type="submit" class="bg-retro-orange hover:bg-orange-600 text-white font-headline font-bold text-xs px-4 py-2 rounded-xl transition">
               JOIN
@@ -755,8 +796,121 @@
   <!-- JAVASCRIPT: ROUTER, KICKSTARTER & RENDER ENGINE          -->
   <!-- ======================================================== -->
   <script>
-    // Official Kickstarter pre-launch campaign URL
+    // Official Kickstarter pre-launch campaign URL & tracker config
     const KICKSTARTER_URL = 'https://www.kickstarter.com/projects/merc-gaming-co/last-card-standing';
+    const PLAYTEST_SHEET_URL = 'https://script.google.com/macros/s/AKfycby1maxrTZT9boLz7gyRIkJdBn2fn6RlthUl9IVdnapSLVtZsdDyOSMwjD_pcc1gOzGz/exec';
+
+    function openTippingPointSignup() {
+      const btn = document.getElementById('tipping-point-toggle-btn');
+      const form = document.getElementById('tipping-point-form');
+      const input = document.getElementById('tipping-point-email');
+      if (btn) btn.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+      if (input) input.focus();
+    }
+
+    async function submitPlaytestSignup(event, source) {
+      event.preventDefault();
+      const form = event.target;
+      const input = form.querySelector('input[type="email"]');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const email = input ? input.value.trim() : '';
+      if (!email) return;
+
+      const origLabel = submitBtn ? submitBtn.textContent : 'JOIN';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '...';
+      }
+
+      try {
+        await fetch(PLAYTEST_SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ email, source })
+        });
+        form.reset();
+        showToast(
+          source === 'Tipping Point Playtest'
+            ? "You're on the Tipping Point playtest list!"
+            : 'Subscribed to Merc VIP Playtest Dispatch!'
+        );
+      } catch (err) {
+        showToast('Could not submit right now — please try again.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
+        }
+      }
+    }
+    const CAMPAIGN_STATUS = {
+      followers: 22,                      // Update from your Kickstarter dashboard anytime
+      launchThreshold: 75,                // Minimum pre-launch target (75–100)
+      followerGoal: 100,                  // Full pre-launch goal
+      launchDateLabel: 'Tue, Jan 19, 2027',
+      launchDateISO: '2027-01-19T10:00:00-05:00'
+    };
+
+    function renderCampaignTracker() {
+      const { followers, launchThreshold, followerGoal, launchDateLabel, launchDateISO } = CAMPAIGN_STATUS;
+      const pct = Math.min(100, Math.round((followers / followerGoal) * 100));
+      const thresholdPct = Math.min(100, Math.round((launchThreshold / followerGoal) * 100));
+
+      const countEl = document.getElementById('ks-follower-count');
+      const goalEl = document.getElementById('ks-follower-goal');
+      const pctEl = document.getElementById('ks-follower-pct');
+      const fillEl = document.getElementById('ks-progress-fill');
+      const markerEl = document.getElementById('ks-threshold-marker');
+      const noteEl = document.getElementById('ks-follower-note');
+      const labelEl = document.getElementById('ks-launch-label');
+
+      if (countEl) countEl.textContent = followers;
+      if (goalEl) goalEl.textContent = followerGoal;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (fillEl) fillEl.style.width = `${Math.max(4, pct)}%`;
+      if (markerEl) markerEl.style.left = `${thresholdPct}%`;
+      if (labelEl) labelEl.textContent = launchDateLabel;
+
+      if (noteEl) {
+        if (followers >= followerGoal) {
+          noteEl.textContent = `Goal hit! ${followers} backers ready for Day 1!`;
+        } else if (followers >= launchThreshold) {
+          noteEl.textContent = `${launchThreshold}+ launch target hit! ${followerGoal - followers} to ${followerGoal}!`;
+        } else {
+          noteEl.textContent = `${launchThreshold - followers} away from ${launchThreshold}–${followerGoal} launch goal`;
+        }
+      }
+
+      function tickCountdown() {
+        const targetMs = new Date(launchDateISO).getTime();
+        const diff = targetMs - Date.now();
+        const grid = document.getElementById('ks-countdown-grid');
+        if (!grid) return;
+
+        if (diff <= 0) {
+          grid.innerHTML = `<div class="col-span-4 bg-retro-mint/20 border border-retro-mint/40 rounded-lg py-2.5 font-display text-xs text-retro-mint">🚀 LAUNCH DAY IS LIVE ON KICKSTARTER!</div>`;
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        const dEl = document.getElementById('ks-cd-days');
+        const hEl = document.getElementById('ks-cd-hours');
+        const mEl = document.getElementById('ks-cd-mins');
+        const sEl = document.getElementById('ks-cd-secs');
+        if (dEl) dEl.textContent = String(days).padStart(2, '0');
+        if (hEl) hEl.textContent = String(hours).padStart(2, '0');
+        if (mEl) mEl.textContent = String(mins).padStart(2, '0');
+        if (sEl) sEl.textContent = String(secs).padStart(2, '0');
+      }
+
+      tickCountdown();
+      setInterval(tickCountdown, 1000);
+    }
 
     function handleKickstarterClick(e) {
       if (KICKSTARTER_URL) {
@@ -938,6 +1092,7 @@
 
       // Initial render
       renderDeckCards('all');
+      renderCampaignTracker();
     });
   </script>
 </body>
