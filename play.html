@@ -195,6 +195,23 @@
         </div>
       </div>
     </div>
+
+    <!-- REAL-TIME GLOBAL STATS BAR (FIREBASE RTDB) -->
+    <div class="border-t border-white/10 bg-[#131110]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1 text-[10px] sm:text-xs font-headline">
+        <div class="flex items-center gap-1.5 text-retro-mint font-bold uppercase tracking-wider">
+          <span id="global-live-dot" class="w-1.5 h-1.5 rounded-full bg-retro-mint animate-pulse"></span>
+          <span>Global Demo Stats</span>
+        </div>
+        <div class="flex items-center flex-wrap justify-center gap-x-3 sm:gap-x-4 gap-y-0.5 text-white/75">
+          <span>Games Played: <strong id="global-games-played" class="font-display text-white">—</strong></span>
+          <span class="text-white/25">|</span>
+          <span>Player Wins: <strong id="global-player-wins" class="font-display text-retro-mint">—</strong></span>
+          <span class="text-white/25">|</span>
+          <span>Bot Wins: <strong id="global-bot-wins" class="font-display text-retro-orange">—</strong></span>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- MAIN TABLETOP ARENA -->
@@ -582,7 +599,31 @@
         <h3 class="font-display text-2xl text-white mt-0.5">TABLE STATS</h3>
       </div>
 
-      <!-- Top 4 KPIs -->
+      <!-- Global Live Community Stats (Firebase RTDB) -->
+      <div class="bg-retro-mint/10 border border-retro-mint/30 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-headline uppercase tracking-widest text-retro-mint font-bold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-retro-mint animate-pulse"></span>
+            Global Live Stats (All Players)
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-black/45 border border-white/10 rounded-xl p-2">
+            <span class="text-[9px] font-headline uppercase text-white/55">Games Played</span>
+            <p id="modal-global-games" class="font-display text-base sm:text-lg text-white mt-0.5">—</p>
+          </div>
+          <div class="bg-black/45 border border-white/10 rounded-xl p-2">
+            <span class="text-[9px] font-headline uppercase text-white/55">Player Wins</span>
+            <p id="modal-global-player-wins" class="font-display text-base sm:text-lg text-retro-mint mt-0.5">—</p>
+          </div>
+          <div class="bg-black/45 border border-white/10 rounded-xl p-2">
+            <span class="text-[9px] font-headline uppercase text-white/55">Bot Wins</span>
+            <p id="modal-global-bot-wins" class="font-display text-base sm:text-lg text-retro-orange mt-0.5">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 4 KPIs (This Device) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
         <div class="bg-black/45 border border-white/10 rounded-xl p-3">
           <span class="text-[9px] font-headline uppercase text-white/50">Demos Played</span>
@@ -1093,6 +1134,14 @@
     }
 
     function startNewGame() {
+      // If human was eliminated and chose Play Again directly (without watching bots finish), record the Bot Win once
+      if (state && state.players && state.players[0] && state.players[0].eliminated && !state.recordedGlobalStat) {
+        state.recordedGlobalStat = true;
+        if (typeof window !== 'undefined' && typeof window.recordGlobalDemoResult === 'function') {
+          window.recordGlobalDemoResult(false);
+        }
+      }
+
       gameSessionId++;
       const sid = gameSessionId;
 
@@ -1137,6 +1186,7 @@
         turnCount: 1,
         gameOver: false,
         recordedCompletion: false,
+        recordedGlobalStat: false,
         humanSpectating: false,
         stats: { humanCorrect: 0, humanWrong: 0, actionsPlayed: 0 },
         logs: [],
@@ -2417,6 +2467,13 @@
         });
       }
 
+      if (!state.recordedGlobalStat) {
+        state.recordedGlobalStat = true;
+        if (typeof window !== 'undefined' && typeof window.recordGlobalDemoResult === 'function') {
+          window.recordGlobalDemoResult(Boolean(humanWon));
+        }
+      }
+
       const badge = document.getElementById('gameover-badge');
       const title = document.getElementById('gameover-title');
       const sub = document.getElementById('gameover-subtitle');
@@ -2789,6 +2846,70 @@
     window.addEventListener('DOMContentLoaded', () => {
       startNewGame();
     });
+  </script>
+
+  <!-- ======================================================== -->
+  <!-- FIREBASE REALTIME DATABASE — GLOBAL LIVE STATS COUNTER   -->
+  <!-- ======================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, update, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB1MoIrWRqQC0LD_xCideu6jxH4D-6aBEY",
+      authDomain: "last-card-standing-demo.firebaseapp.com",
+      databaseURL: "https://last-card-standing-demo-default-rtdb.firebaseio.com",
+      projectId: "last-card-standing-demo",
+      storageBucket: "last-card-standing-demo.firebasestorage.app",
+      messagingSenderId: "67285941408",
+      appId: "1:67285941408:web:c8c41a4ccf35a55a695dc5"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const statsRef = ref(db, "stats");
+
+      const formatCount = (n) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString() : "0");
+
+      const renderGlobalStats = (data) => {
+        const gamesPlayed = formatCount(data?.gamesPlayed ?? 0);
+        const playerWins = formatCount(data?.playerWins ?? 0);
+        const botWins = formatCount(data?.botWins ?? 0);
+
+        const setEl = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setEl("global-games-played", gamesPlayed);
+        setEl("global-player-wins", playerWins);
+        setEl("global-bot-wins", botWins);
+        setEl("modal-global-games", gamesPlayed);
+        setEl("modal-global-player-wins", playerWins);
+        setEl("modal-global-bot-wins", botWins);
+      };
+
+      // Subscribe to real-time updates
+      onValue(statsRef, (snapshot) => {
+        renderGlobalStats(snapshot.val() || {});
+      }, (err) => {
+        console.warn("Firebase stats listener error:", err);
+      });
+
+      // Atomic multi-field increment called exactly once per finished game
+      window.recordGlobalDemoResult = (humanWon) => {
+        const updates = {
+          gamesPlayed: increment(1),
+          ...(humanWon ? { playerWins: increment(1) } : { botWins: increment(1) })
+        };
+        update(statsRef, updates).catch((err) => {
+          console.warn("Firebase stats update error:", err);
+        });
+      };
+    } catch (err) {
+      console.warn("Firebase initialization failed:", err);
+    }
   </script>
 </body>
 </html>
